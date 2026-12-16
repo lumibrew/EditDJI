@@ -1,0 +1,92 @@
+from pathlib import Path
+import sys,zipfile,subprocess as sp,tempfile,json,os,re
+from PIL import Image
+from bundle import ASSETS, locate
+root=Path(__file__).resolve().parents[1]
+os.chdir(root)
+os.environ['PYTHONUTF8']='1'
+files=['AGENTS.md','docs/editing.md','docs/island.md','README.md','.gitignore','requirements.txt','打开素材库.cmd','拖入活动文件夹入库.cmd']
+files+=['scripts/'+name for name in 'app.js brief.js route_suggest.py edit_tools.py package_source.py workspace.js import_job.py index.html style.css catalog.py chinese_clip.py editorial.py enrich.py frames.py import_media.py motion.py semantic.py server.py setup_model.py verify.py'.split()]
+files+=['scripts/live.py', 'docs/start.md', 'docs/live.md', 'docs/assets/cover.jpg', 'docs/assets/desk.jpg', 'docs/assets/live.jpg', 'docs/assets/looks.jpg', 'docs/assets/review.jpg', 'docs/assets/workflow.jpg']
+files += ['CLAUDE.md','GEMINI.md','docs/assistants.md','docs/assets/export.jpg',
+          'scripts/launch.py','scripts/delivery.js','scripts/delivery.py']
+files += ['scripts/assets.json', 'scripts/bundle.py', *ASSETS]
+name='EditDJI-source.tmp.zip'
+with zipfile.ZipFile(name,'w',compression=zipfile.ZIP_DEFLATED) as z:
+ for n in files:
+  if n in ASSETS:
+   z.write(locate(n),n)
+   continue
+  if n.endswith('.jpg'):
+   with Image.open(n) as image:
+    assert not image.getexif()
+    image.verify()
+   z.write(n,n)
+   continue
+  s=Path(n).read_text(encoding='utf8')
+  assert str(root).lower() not in s.lower(),n
+  if n.endswith('.md'):
+   for link in re.findall(r'\]\(([^)]+)\)',s):
+    target=link.split('#')[0]
+    if target and '://' not in target:
+     assert (Path(n).parent/target).resolve().relative_to(root).as_posix() in files,(n,link)
+  z.write(n,n)
+print('source files',len(files))
+with tempfile.TemporaryDirectory() as folder:
+ d=Path(folder).resolve()
+ zipfile.ZipFile(name).extractall(d)
+ def run(*args):
+  return sp.check_output(args,cwd=d,encoding='utf8')
+ print(run(sys.executable,'-c','import sys;sys.path.insert(0,"scripts");from server import library;print(library())'))
+ for key in ASSETS:
+  if key.endswith('.cube'):
+   run('ffmpeg','-v','error','-f','lavfi','-i','testsrc2=s=128x72:d=0.1','-vf',f"lut3d=file='{key}'",'-frames:v','1','-f','null','-')
+  else:
+   with Image.open(d/key) as logo:
+    assert logo.convert('RGBA').getextrema()[3] == (0,255)
+
+ print('validated assets',len(ASSETS))
+ demo=d/'Demo'
+ demo.mkdir()
+ run('ffmpeg','-v','error','-f','lavfi','-i','testsrc2=s=320x180:r=30:d=4','-c:v','libx264','-movflags','use_metadata_tags','-metadata','model=DJI Osmo Pocket 4P',str(demo/'sample.mp4'))
+ print(run(sys.executable,'scripts/import_media.py',str(demo)))
+ data=json.loads((d/'数据库/素材清单.json').read_text(encoding='utf8'))
+ f=data['items'][0]['frames'][0]
+ assert abs(f['stop']-f['start']-3)<1e-6
+ print(run(sys.executable,'scripts/verify.py'))
+ run(sys.executable,'scripts/edit_tools.py',str(demo/'sample.mp4'),'steady.mp4','--seconds','1')
+ assert run('ffprobe','-v','error','-show_entries','stream=nb_frames','-of','csv=p=0','steady.mp4').strip()=='30'
+ run(sys.executable,'-c', '''import sys,numpy as np
+sys.path.insert(0,'scripts')
+from edit_tools import light_skin,smooth_track
+x=np.full((80,120,3),[180,125,102],dtype='uint8')
+y=light_skin(x,(30,30),20,.65)
+assert (light_skin(x,(30,30),20)==x).all() and (y[30,30]!=x[30,30]).any() and (y[0]==x[0]).all()
+assert np.allclose(smooth_track([[4,5]]),[[4,5]])
+assert smooth_track([[0,0],[2,0],[0,0]])[1,0]<2''')
+ assert json.loads(run(sys.executable,'scripts/route_suggest.py','Demo'))['stops'][0]['clips']==['sample.mp4']
+ manifest=d/'selection.json'
+ manifest.write_text(json.dumps({'clips':[{'id':data['items'][0]['id'],'start':0.4}]*3}),encoding='utf8')
+ Image.new('RGBA',(64,64),'orange').save(d/'sample.png')
+ for mode,rows in [('island',['1']), ('look01',['1','2','3'])]:
+  run(sys.executable,'scripts/live.py',manifest,mode+'.mp4','--rows',*rows,'--assume-709','--look',mode,'--sticker','sample.png','--watermarks')
+  run('ffmpeg','-v','error','-xerror','-i',mode+'.mp4','-f','null','-')
+ print('Live single and triptych verified')
+ run(sys.executable, '-c', """import sys,json,io
+sys.path.insert(0,'scripts')
+from delivery import handoff,export
+from PIL import Image
+from pathlib import Path
+row=json.loads(Path('selection.json').read_text())['clips'][0]
+data=dict(clips=[row],brief='test',sdr=True,mark=True,look='natural',jpg=True)
+assert Image.open(io.BytesIO(export(data)[0])).size==(1920,1080)
+assert json.loads(Path(handoff(data)['file']).read_text())['clips']==[row]
+""")
+ print('Browser export and AI handoff verified')
+ run('git','init','-q')
+ tracked=run('git','-c','core.quotepath=false','ls-files','--others','--exclude-standard').splitlines()
+ assert sorted(files)==sorted(tracked),tracked
+ print('allowlist matched',len(tracked))
+
+Path(name).replace('EditDJI-source.zip')
+
