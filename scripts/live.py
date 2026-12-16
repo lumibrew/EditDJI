@@ -104,7 +104,7 @@ def main():
     p.add_argument('output', type=Path)
     p.add_argument('--rows', nargs='+', type=int, default=[1], help='清单行号，从 1 开始。三行依次为上中下')
     p.add_argument('--look', choices=[*LOOKS, *STYLES], default='natural')
-    p.add_argument('--watermarks', type=Path, nargs='?', const=ROOT/'资源/水印/白色贴纸', help='各机型白色 PNG 所在文件夹')
+    p.add_argument('--watermarks', type=Path, nargs='?', const=ROOT/'assets/watermarks/white', help='各机型白色 PNG 所在文件夹')
     p.add_argument('--sticker', type=Path, help='透明 PNG，三拼仅加到中间格')
     p.add_argument('--assume-709', action='store_true', help='仅在确认待确认素材为 Rec.709 时使用')
     args = p.parse_args()

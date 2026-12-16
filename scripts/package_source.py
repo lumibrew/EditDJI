@@ -5,13 +5,15 @@ from bundle import ASSETS, locate
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 os.environ['PYTHONUTF8']='1'
-files=['AGENTS.md','docs/editing.md','docs/island.md','README.md','.gitignore','requirements.txt','打开素材库.cmd','拖入活动文件夹入库.cmd']
+files=['AGENTS.md','docs/editing.md','docs/island.md','README.md','.gitignore','requirements.txt','Start EditDJI.cmd','Import Folder.cmd']
 files+=['scripts/'+name for name in 'app.js brief.js route_suggest.py edit_tools.py package_source.py workspace.js import_job.py index.html style.css catalog.py chinese_clip.py editorial.py enrich.py frames.py import_media.py motion.py semantic.py server.py setup_model.py verify.py'.split()]
 files+=['scripts/live.py', 'docs/start.md', 'docs/live.md', 'docs/assets/cover.jpg', 'docs/assets/desk.jpg', 'docs/assets/live.jpg', 'docs/assets/looks.jpg', 'docs/assets/review.jpg', 'docs/assets/workflow.jpg']
 files += ['CLAUDE.md','GEMINI.md','docs/assistants.md','docs/assets/export.jpg',
           'scripts/launch.py','scripts/delivery.js','scripts/delivery.py']
 files += ['scripts/assets.json', 'scripts/bundle.py', *ASSETS]
-files += ['Start EditDJI.cmd', 'README.zh-CN.md', 'docs/guide.en.md', 'scripts/locale.js', 'docs/assets/cover-en.jpg', 'docs/assets/desk-en.jpg']
+files += ['README.zh-CN.md', 'docs/guide.en.md', 'scripts/locale.js', 'docs/assets/cover-en.jpg', 'docs/assets/desk-en.jpg']
+assert all(n.isascii() for n in files)
+assert len(files)==len(set(files))
 name='EditDJI-source.tmp.zip'
 with zipfile.ZipFile(name,'w',compression=zipfile.ZIP_DEFLATED) as z:
  for n in files:

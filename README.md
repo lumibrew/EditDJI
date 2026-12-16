@@ -1,4 +1,4 @@
-**English**　/　[简体中文](README.zh-CN.md)
+**English** / [Simplified Chinese](README.zh-CN.md)
 
 # EditDJI
 
@@ -23,7 +23,7 @@ Download and unzip the project. Open the folder in Codex or Cursor, or start Cla
 
 Use Windows 11, Python 3.12–3.14, FFmpeg and FFprobe. Bring an AI assistant that can read local files, inspect images and run commands. For a preview of the direction, end with “Suggest two treatments and wait before rendering.”
 
-[Setup and editing guide](docs/guide.en.md) · [Agent instructions](AGENTS.md) · [中文使用手册](docs/start.md)
+[Setup and editing guide](docs/guide.en.md) · [Agent instructions](AGENTS.md) · [Chinese guide](docs/start.md)
 
 ## One Okinawa trip, two different cuts
 

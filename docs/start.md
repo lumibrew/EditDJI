@@ -8,7 +8,7 @@
 
 当前面向 Windows 11。需要 Python 3.12–3.14、FFmpeg 和 FFprobe。命令行应能直接运行 python、ffmpeg、ffprobe。FFmpeg 需包含 libx264、zscale、tonemap、lut3d。可使用 CPU，短预览优先尝试 NVIDIA 硬件解码。
 
-**推荐方式**　从 GitHub 选择 Code → Download ZIP，解压后双击「打开素材库.cmd」。首次运行会准备 Python 环境并在缺少依赖时联网安装 NumPy 和 Pillow。启动后保留终端窗口，在页面点「导入活动」。完成后进入 [Live 导出](live.md) 或 [AI 剪辑](assistants.md)。
+**推荐方式**　从 GitHub 选择 Code → Download ZIP，解压后双击「Start EditDJI.cmd」。首次运行会准备 Python 环境并在缺少依赖时联网安装 NumPy 和 Pillow。启动后保留终端窗口，在页面点「导入活动」。完成后进入 [Live 导出](live.md) 或 [AI 剪辑](assistants.md)。
 
 如果窗口提示缺少工具，请先安装 [Python](https://www.python.org/downloads/windows/) 和 [FFmpeg](https://ffmpeg.org/download.html)，将 Python 和 FFmpeg 的 bin 目录加入 PATH。重新打开终端检查 `python --version`、`ffmpeg -version`、`ffprobe -version`。如果页面仍是旧版，请先关闭之前启动的选片台，再从新目录启动并刷新。
 
@@ -20,7 +20,7 @@
     .\.venv\Scripts\python.exe -m pip install -r requirements.txt
     .\.venv\Scripts\python.exe -X utf8 scripts/server.py --open
 
-双击「打开素材库.cmd」也可启动。将活动目录拖到「拖入活动文件夹入库.cmd」，完成后刷新页面。两个入口优先选用已安装项目依赖的虚拟环境。也可以直接执行命令。
+双击「Start EditDJI.cmd」也可启动。将活动目录拖到「Import Folder.cmd」，完成后刷新页面。两个入口优先选用已安装项目依赖的虚拟环境。也可以直接执行命令。
 
     .\.venv\Scripts\python.exe -X utf8 scripts/import_media.py "D:\Videos\Trip"
     .\.venv\Scripts\python.exe -X utf8 scripts/verify.py
@@ -53,7 +53,7 @@
 - 美学参考分基于画面平衡、颜色、反差和曝光。技术分基于边缘细节与曝光。纹理丰富未必对焦准确，人物表情和情绪仍需自行判断。
 - Live 候选用每秒 4 次的低分辨率亮度采样估计变化，综合画面分排序。建议区间始终为 3 秒，播放时会先生成一个临时低清 MP4，读入内存后自动删除临时文件。默认以区间中间帧作为手机端封面。平稳度会受主体运动和光线变化影响。
 - 图文向量用于按主体和活动分组，合并相似只改变显示。只看空镜按人物标签和采样帧排除，无法保证没有人脸，分享前请检查画面。
-- 拍摄模式缺失时不自动套用 Log LUT。HLG 映射仅供 SDR 预览。可在「资源/色彩还原lut」提供自己的 DJI 还原文件，命名以相机和模式开头，例如 DJI Osmo Pocket 4P D-Log2 to Rec.709.cube。
+- 拍摄模式缺失时不自动套用 Log LUT。HLG 映射仅供 SDR 预览。可在「assets/luts/conversion」提供自己的 DJI 还原文件，命名以相机和模式开头，例如 DJI Osmo Pocket 4P D-Log2 to Rec.709.cube。
 
 ## 本地数据与发布
 

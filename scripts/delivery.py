@@ -39,7 +39,7 @@ def export(data):
         raise ValueError('请选择调色预设')
     args = SimpleNamespace(look=data['look'], sticker=None,
                            assume_709=data.get('sdr') is True,
-                           watermarks=ROOT/'资源/水印/白色贴纸' if data.get('mark') is True else None)
+                           watermarks=ROOT/'assets/watermarks/white' if data.get('mark') is True else None)
     if not busy.acquire(blocking=False):
         raise ValueError('已有一条 Live 正在导出，请稍后再试')
     try:

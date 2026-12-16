@@ -46,7 +46,7 @@
 ![宫古岛街景同帧对比，依次为自然、海岛蓝、暖胶片](assets/looks.jpg)
 
 - `--look natural` 保留还原后的自然色，默认使用。海水用 `island`，暖阳街景试 `amber`。也可用 `--look look01` 至 `--look look16` 试色。三拼共用一个风格。脚本读取清单里的素材 ID 和起点，**不会解析需求文字**，请显式传入想要的选项。
-- Rec.709 可直接处理。Rec.2100 HLG 做 SDR 映射。D-Log、D-Log 2 按机型与模式匹配还原 LUT。补充文件可放在 `资源/色彩还原lut/`，例如 `DJI Osmo Pocket 4P D-Log2 to Rec.709.cube`。同一机型和模式请只保留一份匹配文件。D-Log M 暂不支持自动套用。若元数据为「待确认」，仅在自行确认是 Rec.709 后加 `--assume-709`。
+- Rec.709 可直接处理。Rec.2100 HLG 做 SDR 映射。D-Log、D-Log 2 按机型与模式匹配还原 LUT。补充文件可放在 `assets/luts/conversion/`，例如 `DJI Osmo Pocket 4P D-Log2 to Rec.709.cube`。同一机型和模式请只保留一份匹配文件。D-Log M 暂不支持自动套用。若元数据为「待确认」，仅在自行确认是 Rec.709 后加 `--assume-709`。
 - `--watermarks` 按机型加水印，也可在参数后指定其他 PNG 目录。按机型移除开头的 DJI 和空格，再把剩余空格换成下划线，例如 `Osmo_Pocket_4P__dji_white.png`、`Osmo_Action_6__dji_white.png`。按每格宽度的 20% 等比缩放，底部居中，缺图时停止。
 - `--sticker` 接受自备透明 PNG。左上角轻浮动、淡入淡出，三拼只加在中间一格。需要角色眨眼、坐上车座或跟随镜头时，交给 Agent 按[手绘方法](editing.md)另做。
 

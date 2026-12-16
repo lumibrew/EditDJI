@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = json.loads((ROOT/'scripts/assets.json').read_text(encoding='utf8'))
-STYLES = {Path(key).stem: key for key in ASSETS if key.startswith('资源/调色lut/')}
+STYLES = {Path(key).stem: key for key in ASSETS if key.startswith('assets/luts/looks/')}
 
 
 def digest(p):

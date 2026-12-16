@@ -1,6 +1,6 @@
 # EditDJI guide
 
-[English home](../README.zh-CN.md) · [中文指南](start.md)
+[English home](../README.md) · [Chinese guide](start.md)
 
 ## Start with an idea
 
@@ -29,8 +29,8 @@ The optional browser runs locally at [127.0.0.1](http://127.0.0.1:18761/). Start
 
 - **Import folder** builds a reusable local index. Open one or more albums. The sidebar language switch changes interface labels and generated prompts. Album names, file names and notes stay as written.
 - **AI edit** uses the selected albums by default, even if a filter hides some shots. Excluded items and clips without usable frames are skipped. Choose filtered results or favorites to restrict the list. Manual time ranges take priority over automatic suggestions.
-- Choose **Review a plan first** or **Render a first cut**, then **Copy AI prompt**. Paste into the assistant with this project open. If clipboard access fails, copy the displayed instructions manually. The prompt points to a brief under `剪辑项目/待剪清单/`. Keep it with its original library.
-- The assistant should check motion, expressions, sound and color against the originals. Ask for stabilization only where needed. Request skin retouching explicitly. Save revisions separately under `剪辑项目/`.
+- Choose **Review a plan first** or **Render a first cut**, then **Copy AI prompt**. Paste into the assistant with this project open. If clipboard access fails, copy the displayed instructions manually. The prompt points to a brief in the local project folder. Keep it with its original library.
+- The assistant should check motion, expressions, sound and color against the originals. Ask for stabilization only where needed. Request skin retouching explicitly. Save revisions separately in a new project subfolder.
 
 Prefer local sampling and review only relevant frames with your assistant. The index contains paths and notes. Check your AI provider's data settings before sharing any media. Keep the server local.
 

@@ -4,7 +4,7 @@ import numpy as np,io,math
 def lut(info):
     mode=info['mode'].lower().replace(' ','').replace('-','')
     if mode not in ('dlog','dlog2'):return
-    for p in (ROOT/'资源/色彩还原lut').glob('*.cube'):
+    for p in (ROOT/'assets/luts/conversion').glob('*.cube'):
         if not any(c in p.name for c in [chr(39),'[',']',',',';']) and p.name.lower().startswith(info['camera'].lower()+' '+('d-log2' if mode=='dlog2' else 'd-log')+' to '):return p
 def filters(info,width=576):
     f=f"scale={width}:-2:flags=area,setsar=1"

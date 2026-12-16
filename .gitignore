@@ -2,8 +2,8 @@
 !/.gitignore
 !/README.md
 !/requirements.txt
-!/打开素材库.cmd
-!/拖入活动文件夹入库.cmd
+
+!/Import Folder.cmd
 !/scripts/
 /scripts/*
 !/scripts/route_suggest.py
@@ -46,50 +46,52 @@
 # EditDJI assets
 !/scripts/assets.json
 !/scripts/bundle.py
-!/资源/
-/资源/*
-!/资源/调色lut/
-/资源/调色lut/*
-!/资源/色彩还原lut/
-/资源/色彩还原lut/*
-!/资源/水印/
-/资源/水印/*
-!/资源/水印/白色贴纸/
-/资源/水印/白色贴纸/*
-!/资源/调色lut/look01.cube
-!/资源/调色lut/look02.cube
-!/资源/调色lut/look03.cube
-!/资源/调色lut/look04.cube
-!/资源/调色lut/look05.cube
-!/资源/调色lut/look06.cube
-!/资源/调色lut/look07.cube
-!/资源/调色lut/look08.cube
-!/资源/调色lut/look09.cube
-!/资源/调色lut/look10.cube
-!/资源/调色lut/look11.cube
-!/资源/调色lut/look12.cube
-!/资源/调色lut/look13.cube
-!/资源/调色lut/look14.cube
-!/资源/调色lut/look15.cube
-!/资源/调色lut/look16.cube
-!/资源/色彩还原lut/DJI OSMO Pocket 4 D-Log to Rec.709 vivid V2.0.cube
-!/资源/色彩还原lut/DJI OSMO Pocket 4P D-Log to Rec.709 vivid V2.0 size33.cube
-!/资源/色彩还原lut/DJI OSMO Pocket 4P D-Log2 to Rec.709 vivid V1.0 size65.cube
-!/资源/水印/白色贴纸/Osmo_360__dji_white.png
-!/资源/水印/白色贴纸/Osmo_360_II__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Action_3__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Action_4__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Action_5_Pro__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Action_6__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Mobile_6__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Mobile_7__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Mobile_7P__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Mobile_8__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Mobile_8P__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Nano__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Pocket_3__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Pocket_4__dji_white.png
-!/资源/水印/白色贴纸/Osmo_Pocket_4P__dji_white.png
+!/assets/
+/assets/*
+!/assets/luts/
+/assets/luts/*
+!/assets/luts/looks/
+/assets/luts/looks/*
+!/assets/luts/conversion/
+/assets/luts/conversion/*
+!/assets/watermarks/
+/assets/watermarks/*
+!/assets/watermarks/white/
+/assets/watermarks/white/*
+!/assets/luts/looks/look01.cube
+!/assets/luts/looks/look02.cube
+!/assets/luts/looks/look03.cube
+!/assets/luts/looks/look04.cube
+!/assets/luts/looks/look05.cube
+!/assets/luts/looks/look06.cube
+!/assets/luts/looks/look07.cube
+!/assets/luts/looks/look08.cube
+!/assets/luts/looks/look09.cube
+!/assets/luts/looks/look10.cube
+!/assets/luts/looks/look11.cube
+!/assets/luts/looks/look12.cube
+!/assets/luts/looks/look13.cube
+!/assets/luts/looks/look14.cube
+!/assets/luts/looks/look15.cube
+!/assets/luts/looks/look16.cube
+!/assets/luts/conversion/DJI OSMO Pocket 4 D-Log to Rec.709 vivid V2.0.cube
+!/assets/luts/conversion/DJI OSMO Pocket 4P D-Log to Rec.709 vivid V2.0 size33.cube
+!/assets/luts/conversion/DJI OSMO Pocket 4P D-Log2 to Rec.709 vivid V1.0 size65.cube
+!/assets/watermarks/white/Osmo_360__dji_white.png
+!/assets/watermarks/white/Osmo_360_II__dji_white.png
+!/assets/watermarks/white/Osmo_Action_3__dji_white.png
+!/assets/watermarks/white/Osmo_Action_4__dji_white.png
+!/assets/watermarks/white/Osmo_Action_5_Pro__dji_white.png
+!/assets/watermarks/white/Osmo_Action_6__dji_white.png
+!/assets/watermarks/white/Osmo_Mobile_6__dji_white.png
+!/assets/watermarks/white/Osmo_Mobile_7__dji_white.png
+!/assets/watermarks/white/Osmo_Mobile_7P__dji_white.png
+!/assets/watermarks/white/Osmo_Mobile_8__dji_white.png
+!/assets/watermarks/white/Osmo_Mobile_8P__dji_white.png
+!/assets/watermarks/white/Osmo_Nano__dji_white.png
+!/assets/watermarks/white/Osmo_Pocket_3__dji_white.png
+!/assets/watermarks/white/Osmo_Pocket_4__dji_white.png
+!/assets/watermarks/white/Osmo_Pocket_4P__dji_white.png
 
 !/CLAUDE.md
 !/GEMINI.md
