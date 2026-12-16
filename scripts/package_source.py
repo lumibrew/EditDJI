@@ -11,6 +11,7 @@ files+=['scripts/live.py', 'docs/start.md', 'docs/live.md', 'docs/assets/cover.j
 files += ['CLAUDE.md','GEMINI.md','docs/assistants.md','docs/assets/export.jpg',
           'scripts/launch.py','scripts/delivery.js','scripts/delivery.py']
 files += ['scripts/assets.json', 'scripts/bundle.py', *ASSETS]
+files += ['Start EditDJI.cmd', 'README.zh-CN.md', 'docs/guide.en.md', 'scripts/locale.js', 'docs/assets/cover-en.jpg', 'docs/assets/desk-en.jpg']
 name='EditDJI-source.tmp.zip'
 with zipfile.ZipFile(name,'w',compression=zipfile.ZIP_DEFLATED) as z:
  for n in files:

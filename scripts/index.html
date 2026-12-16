@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EditDJI · 本地选片台</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script><script defer src="/workspace.js"></script><script defer src="/brief.js"></script><script defer src="/delivery.js"></script></head>
+<title>EditDJI · 本地选片台</title><link rel="stylesheet" href="/style.css"><script defer src="/locale.js"></script><script defer src="/app.js"></script><script defer src="/workspace.js"></script><script defer src="/brief.js"></script><script defer src="/delivery.js"></script></head>
 <body><aside id="side">
 <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="11" fill="#c6fc63"/><path d="M7 16V9h8m6 0h8v7m0 4v7h-8m-6 0H7v-7" stroke="#16200f" stroke-width="2.5"/><path fill="#16200f" d="m15 12 9 6-9 6z"/></svg>EditDJI</div>
 <div class="caption">工作台</div><button id="home" data-icon="folder">活动相册</button><nav id="nav"></nav>
 <div class="caption">活动范围</div><div id="albums"></div><div class="caption">拍摄日期</div><div id="days"></div>
-<div class="foot"><button id="guide" data-icon="help">使用指南</button><div><i></i> 本地运行 · 原片只读</div></div>
+<div class="foot"><button id="language" lang="en">English</button><button id="guide" data-icon="help">使用指南</button><div><i></i> 本地运行 · 原片只读</div></div>
 </aside><div id="shade"></div>
 <main>
 <header><button class="mobile" id="menu" data-icon="menu" aria-label="导航"></button>
@@ -14,7 +14,7 @@
 <div class="wrap">
 <div id="job" hidden></div>
 <section id="shelf" hidden><div class="line"><h1>活动相册</h1><div class="push"></div><button id="browseAll">查看全部素材</button></div><p id="overview"></p><div id="books"></div></section>
-<div class="line" id="scopebar"><button id="scopeBtn" data-icon="folder">全部活动</button><span id="scopeText"></span><div class="push"></div><button id="liveOpen" data-icon="live" title="选择单幅或三拼，下载 3 秒视频或中间帧图片">导出 Live</button><button class="lime" id="briefOpen" data-icon="spark">剪辑需求</button></div>
+<div class="line" id="scopebar"><button id="scopeBtn" data-icon="folder">全部活动</button><span id="scopeText"></span><div class="push"></div><button id="liveOpen" data-icon="live" title="选择单幅或三拼，下载 3 秒视频或中间帧图片">导出 Live</button><button class="lime" id="briefOpen" data-icon="spark">AI 自动选片</button></div>
 <div id="work">
 <section id="hero"><img id="cover" alt=""><div class="veil"></div>
 <div class="heroCopy"><div id="period"></div><h1 id="heading">本地素材库</h1><div id="facts"></div></div>
@@ -43,10 +43,10 @@
  <h2 id="briefTitle">这次想剪什么？</h2>
  <p id="briefCount"></p>
  <div class="briefGrid">
- <label>素材范围<select id="brSource"><option value="results">当前结果</option><option value="album">活动内全部</option><option value="stars">活动内收藏</option></select></label>
+ <label>素材范围<select id="brSource"><option value="auto">AI 自动选片 · 整个活动</option><option value="results">当前结果</option><option value="stars">活动内收藏</option></select></label>
  <label>成片形式<select id="brFormat"><option>60 秒 Vlog</option><option>30 秒 Vlog</option><option>3 秒 Live 素材</option></select></label>
  </div>
- <label>想表达什么？可留空，让助手看素材提案<textarea id="brStory" rows="2" placeholder="比如，下班后绕远路回家，想留下傍晚散步的感觉。"></textarea></label>
+ <p id="autoHint">无需先收藏。AI 可以在活动内比较不同时间点，已排除的素材会跳过。</p><label>剪辑方式<select id="brMode"><option>先看方案，再确认</option><option>直接剪出初版</option></select></label><label>想表达什么？可留空，让助手看素材提案<textarea id="brStory" rows="2" placeholder="比如，下班后绕远路回家，想留下傍晚散步的感觉。"></textarea></label>
  <div class="line"><button id="brDaily">试填日常示例</button><button id="brExample">试填海岛示例</button><button id="brClear">重置</button></div>
  <details id="brPrefs"><summary>调整画面、音乐和手绘效果</summary>
  <label>场景或行程（选填）<input id="brRoute" placeholder="比如，出门散步、路边的小花、回家"></label>
@@ -80,5 +80,5 @@
 <h3>导入活动</h3><p>点「导入活动」选择文件夹，或拖到项目的入库脚本。相册按原片所在文件夹分组，点活动范围可多选。</p>
 <h3>找镜头</h3><p>输入文字直接筛选标签、备注、文件名。点「画面搜索」或回车，用本地模型按画面相关度找前 40 条。选择景别或主体后，卡片会切换至匹配的采样帧。</p>
 <h3>选片与导出</h3><p>点击星标收藏当前时间点，同一原片保留一处。打开详情可改选其他帧。普通模式播放完整视频的低清预览。Live 模式默认静音循环 3 秒，拖动选区核对中间帧，点击收藏或更新选区保存。默认推荐顺序会兼顾画面多样性。折叠相似会保留当前排序靠前的素材，点数量标志可并排比较，查找相似镜头则按当前帧的颜色、构图进行排序。选片表导出当前筛选结果，想只导出收藏，请先切到我的收藏。</p>
-<h3>准备剪辑</h3><p>进入活动后点「剪辑需求」，试填日常或海岛示例。点「交给 AI」，再把指令粘贴给已打开此项目的本地助手。也可以直接点「导出 Live」，选择单幅或三拼后下载。</p><h3>快捷键</h3><p>按 / 搜索，方向键切换素材，空格播放预览，Esc 关闭。更换活动封面时，在素材库选择一张卡片即可。</p></dialog>
+<h3>准备剪辑</h3><p>进入活动后点「AI 自动选片」，试填日常或海岛示例。点「交给 AI」，再把指令粘贴给已打开此项目的本地助手。也可以直接点「导出 Live」，选择单幅或三拼后下载。</p><h3>快捷键</h3><p>按 / 搜索，方向键切换素材，空格播放预览，Esc 关闭。更换活动封面时，在素材库选择一张卡片即可。</p></dialog>
 <div id="toast" role="status"></div></body></html>

@@ -1,109 +1,48 @@
+**English**　/　[简体中文](README.zh-CN.md)
+
 # EditDJI
 
-**给日常 Vlog 和旅行短片用的本地选片台与剪辑助手。** 散步时拍的花、宠物的小动作、朋友聚餐的笑声，常常散落在不同日期的文件夹里。EditDJI 帮你把这些片段放在一起，按画面找、按时间挑，剪成一周小记或一组 3 秒 Live。
+**Give your AI assistant a folder of DJI footage and a story idea. It can pick the shots, build a sequence and render a first cut.** Index the footage locally once, then reuse it for a weekend vlog, a travel diary or a completely different cut.
 
-[快速上手](#快速上手) · [直接导出 Live](docs/live.md) · [连接 AI 助手](docs/assistants.md) · [旅行短片案例](docs/island.md) · [制作手册](docs/editing.md)
+![Share a folder and an idea, index locally once, let AI edit, then review or tell another story](docs/assets/cover-en.jpg)
 
-![EditDJI 冲绳旅行实拍选片台，找镜头、选片段、再创作](docs/assets/cover.jpg)
+## What happens to a full memory card?
 
-## 快速上手
-
-**下载解压 → 双击「打开素材库.cmd」 → 导入活动。** 选择存放视频的文件夹，等第一批镜头出现，就能开始挑片。
-
-| 想做什么 | 接下来点哪里 |
+| Editing problem | How EditDJI helps |
 | --- | --- |
-| 做一张 Live | **Live 候选 → 点开镜头 → 导出 Live → 下载 3 秒 MP4** |
-| 做无缝三拼 | **导出 Live → 三拼 → 选上、中、下三格 → 下载 MP4 或 JPG** |
-| 让 AI 帮我剪 Vlog | **剪辑需求 → 写一句想法 → 交给 AI**，再把指令粘贴给打开了本项目的助手 |
+| A dozen takes of the same scene | Local sampling, shot scores and similar-shot groups help your assistant shortlist takes. It can check motion and expressions in the originals before you watch a single clip. |
+| A new idea for yesterday’s footage | Reuse the index, favorites and saved time ranges. Your assistant can find a different moment in a long take without sending the entire library to a model again. |
+| Flat Log footage mixed with bright skies and dark streets | Check the camera and color profile, restore selected shots and match exposure, white balance and skin tones. Compare Natural, Island Blue and Warm Film on the same frame. |
+| A sequence that feels like a camera roll | Connect everyday moments through sound and motion. For trips, use timestamps, landmarks and optional itinerary notes to suggest a route. Uncertain locations stay unconfirmed. |
 
-![左边为选片台三拼导出窗口，右边为实拍成片中间帧](docs/assets/export.jpg)
+## Get a first cut with one prompt
 
-**第一次使用**　适用于 Windows 11，需要 Python 3.12–3.14 和包含 FFprobe 的 FFmpeg。首次启动会准备独立环境，缺少基础依赖时联网安装。选片和导出 Live 不需要 AI 账号。中文搜画面与主体、景别识别可按需[安装本地模型](docs/start.md#启用中文检索主体和景别估计)。[安装与排错](docs/start.md)
+Download and unzip the project. Open the folder in Codex or Cursor, or start Claude Code or Gemini CLI there. Replace the path below and send the prompt. **You can skip the shot browser entirely.**
 
-## 你用哪种 AI？
+> Read AGENTS.md, check the setup and import D:\Videos\Weekend. Choose shots from the whole folder for a 30-second weekend vlog. Start at the busiest moment and let the pace slow down. Keep two moments of location sound. Render a first cut and check the picture and audio.
 
-用 Codex 或 Cursor 打开 EditDJI 文件夹，或在这个目录启动 Claude Code、Gemini CLI。点「交给 AI」会把选片和手动时间码保存在本机，复制一条含清单位置的指令。粘贴到助手里即可开始，省去手动传清单的步骤。
+Use Windows 11, Python 3.12–3.14, FFmpeg and FFprobe. Bring an AI assistant that can read local files, inspect images and run commands. For a preview of the direction, end with “Suggest two treatments and wait before rendering.”
 
-> 帮我把这次散步剪成 30 秒。先看看有哪些镜头，给两个剪法，再用同一帧试两种颜色。
+[Setup and editing guide](docs/guide.en.md) · [Agent instructions](AGENTS.md) · [中文使用手册](docs/start.md)
 
-[查看不同 AI 的打开方式与提示词](docs/assistants.md) · [查看项目指引](AGENTS.md)
+## One Okinawa trip, two different cuts
 
-网页不会自动把内容发送给 AI。能读取本地素材、看图和运行命令的助手可以继续剪片。仅能聊天的工具可以根据你提供的内容给出方案。
+**60 seconds · Island Wind**
 
-## 今天想剪什么？
+“Start with footsteps in town. Bring in the wind before we see the sea. End on a long shot without narration.”
 
-| 想留下的瞬间 | 可以从这里开始 |
-| --- | --- |
-| 下楼散步，发现路边的花开了 | 把抬头看天、低头看花、风吹过花瓣剪成 [30 秒日常 Vlog](#30-秒日常-vlog) |
-| 拍了很多次宠物歪头 | 并排看相似镜头，收藏最有意思的三秒，做成 [Live](docs/live.md) |
-| 想给这一周留个纪念 | 多选几天的相册，按拍摄时间排列，挑出早餐、通勤、夜跑三个片段 |
-| 旅行回来，想把风景串成故事 | 用街景和地标梳理行程，参考 [一分钟海岛短片](docs/island.md) |
+**20 seconds · Street Corners**
 
-同一批素材只需导入一次。今天挑中的几秒，下次打开收藏还能继续剪。
+“Use the same album. Stay on the streets this time. Cut between spinning wheels, people turning and passing signs. Match the final movement to the opening shot.”
 
-## 选片台
+Reuse the same index and save each timeline separately. Ask for stabilization on shaky shots, light retouching by request, a camera-specific watermark or a hand-drawn accent at a turning point.
 
-![真实冲绳相册，左侧切换活动和日期，右侧按景别、设备、色彩和分数筛选](docs/assets/desk.jpg)
+## Want to steer the edit?
 
-| 你想做什么 | 在选片台怎么做 |
-| --- | --- |
-| 从一周的素材里挑出好镜头 | 按美学分、技术分或 Live 适配分排序。打开卡片查看曝光、平衡、清晰度等依据 |
-| 找一段「草丛里的小黄花」 | 开启中文模型后点画面搜索。也可以按主体、景别、日期、相机或色彩模式缩小范围 |
-| 同一个动作拍了十几遍 | 折叠相似镜头，点数量标志并排比较。折叠只改变显示，不删除原片 |
-| 记下一个笑容出现的瞬间 | 收藏具体采样帧，写备注，或保存微调后的 3 秒区间。新项目还能继续用 |
-| 换个主题再剪一条 | 选已有活动、收藏或当前筛选结果，点「交给 AI」自动保存清单和时间码 |
+Run **Start EditDJI.cmd** → **Import folder** → **AI edit**. By default your assistant gets the entire album, minus excluded clips. Limit it to filtered results or favorites if you like. Choose a plan or a first cut.
 
-![选区和剪辑需求两张实机截图，左侧检查 3 秒区间，右侧试填日常 Vlog 需求](docs/assets/review.jpg)
+**Copy AI prompt** saves a local brief and copies instructions to paste into your assistant. The browser sends nothing automatically. Switch between English and Chinese in the sidebar.
 
-**把选片判断留在本地。** 文件按内容哈希去重，采样帧、分数和手动选择保存在本机。原片未变化时可复用已有分析。先把选片清单和少量候选帧交给助手，再按需回看原片，减少反复读取视频的开销。评分只用于初筛，人物表情和动作仍要看片确认。
+![The Okinawa library with subject filters, shot scores, similar shots and favorites](docs/assets/desk-en.jpg)
 
-![从相机原片到本地索引和选片台，再分流给 Agent 或 Live 脚本](docs/assets/workflow.jpg)
-
-## 从日常片段到旅行故事
-
-### 30 秒日常 Vlog
-
-**《楼下的春天》** · 用一次小区散步举例。点「剪辑需求 → 试填日常示例」，按自己的片段改两句即可。
-
-| 时间 | 画面 | 声音与节奏 |
-| --- | --- | --- |
-| 0–5 秒 | 从楼顶和蓝天开始，让人知道这是家门口 | 让脚步声先出现，音乐稍后进入 |
-| 5–16 秒 | 从草地切到蒲公英，再跟着黄色、紫色的小花走 | 每次换一种颜色就切一次镜头 |
-| 16–25 秒 | 靠近橙粉色的花，留住花瓣晃动的一刻 | 放慢切换，保留风声 |
-| 25–30 秒 | 回到枝叶间的光，停留一会儿 | 音乐渐弱，让环境声收尾 |
-
-这是一份剪辑提案。没有录到脚步声时，可以用原片中听得见的风声或鸟鸣。
-
-### 3 秒 Live 与无缝三拼
-
-![左边为四条经过逐镜调色和山雀跟踪的案例中间帧，右边为脚本实际导出的三拼](docs/assets/live.jpg)
-
-左边是手绘旅伴案例。山雀在机翼上睁眼、在车座上眯眼、浪花靠近时跳开。右边使用选片台共用的 [Live 渲染工具](scripts/live.py) 从三段实拍直接生成，三格同时播放，每格独立匹配相机水印。
-
-- **自动推荐**　根据美学、技术和画面变化推荐 3 秒，支持手动调整。
-- **选片台直接导出**　选择清单里的一条或三条，自动居中裁切、套用预设、叠加机型水印和可选浮动贴纸。三拼为竖屏 9∶16，无白边。
-- **手机分享**　静音 MP4，3.000 秒、30 fps、90 帧。导入手机后再转成 Live 图，默认按中间帧构图。详见[操作图解](docs/live.md)。
-
-### 60 秒旅行 Vlog
-
-按拍摄时间和间隔初分场景，结合标签、路牌和用户给出的行程复核地点。没有证据时，保留「海边」「街头」等泛称。再从动作和情绪设计故事。
-
-《宫古蓝的岛与风》从一句“想去没去过的地方停一停”出发，把退潮留在片尾。**“那天，我没赶时间。只赶上了一场退潮。”** [看完整时间线、选曲和手绘设计](docs/island.md)
-
-## DJI 素材怎么处理
-
-![宫古岛街头同一帧实拍，从左到右为自然、海岛蓝和暖胶片](docs/assets/looks.jpg)
-
-看街道左侧的蓝楼和右侧的白墙。想保留当天的光线，选**自然**。想让蓝楼和远处的海更醒目，选**海岛蓝**。喜欢柔和偏暖的街景，试试**暖胶片**。
-
-| 环节 | 仓库提供的能力 |
-| --- | --- |
-| 色彩还原 | 识别相机和拍摄模式。按机型匹配 D-Log、D-Log 2 技术 LUT，HLG 做 SDR 映射。无需把全库转成还原版 |
-| 创意调色 | Live 脚本内置自然、海岛蓝、暖胶片。电影感案例另做曝光匹配、云层高光保护和深浅水域分色 |
-| 相机水印 | 根据 Osmo 机型匹配透明 PNG，居中放在每格底部 |
-| 防抖 | [两遍防抖试片工具](scripts/edit_tools.py) 用于单段 SDR 预览，需要 libvidstab。先看边缘裁切和地平线再决定是否采用 |
-| 人物 | 默认关闭美颜。提供轨迹平滑和局部柔肤提亮函数，需要传入人脸位置，不改变脸型 |
-
-[安装与评分说明](docs/start.md) · [导出与资源命名](docs/live.md) · [Agent 指引](AGENTS.md) · [调色、声音和动效手册](docs/editing.md)
-
-EditDJI 是独立项目，与 DJI 官方无隶属关系。仓库包含实拍展示图。原视频和私人数据库保留在本机。
+You can also [export a graded 3-second clip or a seamless vertical triptych](docs/guide.en.md#live-export) with a camera watermark and convert it to a Live Photo on your phone.

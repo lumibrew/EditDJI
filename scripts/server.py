@@ -78,7 +78,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path=='/':return self.send((ROOT/'scripts/index.html').read_bytes(),'text/html; charset=utf-8')
             if u.path=='/progress':return self.send(import_job.state.copy())
-            if u.path in ('/app.js','/brief.js','/delivery.js','/workspace.js','/style.css'):
+            if u.path in ('/app.js','/locale.js','/brief.js','/delivery.js','/workspace.js','/style.css'):
                 return self.send((ROOT/'scripts'/u.path[1:]).read_bytes(),('text/javascript' if u.path.endswith('.js') else 'text/css')+'; charset=utf-8')
             if u.path=='/still':return self.send(preview(a['id'][0],int(a['j'][0]),still=True,ms=a.get('ms',[None])[0]),'image/jpeg')
             if u.path=='/library':return self.send(library())

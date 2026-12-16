@@ -183,3 +183,11 @@ details{margin-top:18px}details p,#help p{margin:10px 0 16px;color:#b9bec7}
 #dlMsg{margin:8px 0 0;overflow-wrap:anywhere}
 #brief #brFallback[hidden]{display:none}
 @media(max-width:720px){#delivery{padding:14px}.dlBody{grid-template-columns:100%;gap:12px}.dlPane{padding:10px;gap:7px}#dlScene.stack,#dlScene.portrait{width:121px}#dlScene{max-width:330px}#scopebar .push{display:none}#scopebar{gap:6px}#scopebar button{padding:0 8px}#scopeText{display:none}}
+
+#categories button{flex:none}
+#language{color:var(--lime)}
+:lang(en) .bookStats{flex-wrap:wrap}
+:lang(en) #brief select{min-width:0;text-overflow:ellipsis}
+:lang(en) .briefGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+:lang(en) .bookStats .push{min-width:0}
+@media(max-width:620px){:lang(en) .briefGrid{grid-template-columns:1fr}:lang(en) .headline{flex-wrap:wrap}:lang(en) .headline .sort{max-width:105px}}

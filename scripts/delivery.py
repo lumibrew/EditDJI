@@ -20,7 +20,11 @@ def handoff(data):
     folder.mkdir(exist_ok=True, parents=True)
     file = folder/f'EditDJI-{uuid.uuid4().hex[:12]}.json'
     with file.open('x', encoding='utf8') as out:
-        json.dump(dict(version=1, brief=data['brief'], clips=rows), out, ensure_ascii=False, indent=2)
+        payload = dict(version=1, brief=data['brief'], clips=rows)
+        for field, allowed in [('scope', ('auto','results','stars')), ('task', ('plan','first-cut')), ('language', ('en','zh'))]:
+            if data.get(field) in allowed:
+                payload[field] = data[field]
+        json.dump(payload, out, ensure_ascii=False, indent=2)
     return {'file':file.relative_to(ROOT).as_posix()}
 
 

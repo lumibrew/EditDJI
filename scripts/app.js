@@ -26,23 +26,23 @@ const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60
 const time=t=>fmt(t)+'.'+String(Math.floor(t*1000+.0001)%1000).padStart(3,'0');
 const photo=f=>'/img/'+f.file;
 const code=x=>x.name.match(/_(\d{4,})_[A-Z]\./)?.[1]||x.name;
-const titles=['全部素材','Live 候选','我的收藏','已排除','异常文件'];
+const titles=[tr('全部素材'),tr('Live 候选'),tr('我的收藏'),tr('已排除'),tr('异常文件')];
 const shots=['远景','全景','中景','近景','特写'], subjects=['自然','人物','建筑','街景','交通','动物','物件','美食','植物'];
 const perPage=32;
 let landscape=false,items=[],errors=[],results=[],visible=[],tab=0,page=0,cat='',day='',group='',fold=false,ranking=null,queryName='',choose=false,cur,j,request=0,ticket=0,videoUrl,toastTimer;
 const saved=()=>{try{return JSON.parse(localStorage.getItem('covers')||'{}')}catch{return {}}};
 const button=(id,fn)=>$(id).onclick=fn;
 function toast(t){let e=$('toast');if($('modal').open)$('modal').append(e);else document.body.append(e);e.textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.textContent='',2700)}
-async function api(path,opt){let r=await fetch(path,opt);if(!r.ok)throw Error('请求失败');return r.json()}
+async function api(path,opt){let r=await fetch(path,opt);if(!r.ok)throw Error(tr('请求失败'));return r.json()}
 const post=(path,data)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-function options(values,selected){return values.map(s=>'<option '+(s===selected?'selected':'')+'>'+esc(s)+'</option>').join('')}
+function options(values,selected){return values.map(s=>'<option value="'+esc(s)+'" '+(s===selected?'selected':'')+'>'+esc(tr(s))+'</option>').join('')}
 function filter(id,label,values){return '<select aria-label="'+label+'" id="'+id+'"><option value="">'+label+'</option>'+options([...new Set(values)])+'</select>'}
 const source=()=>items.filter(inScope);
 function cover(){
  const a=source(),key=scopeKey(),albums=new Set(a.map(x=>x.album));
- $('heading').textContent=albums.size===1?a[0].album.replace(/^\d+[-_]/,''):scope.size?'已选 '+scope.size+' 个活动':'全部活动';
+ $('heading').textContent=albums.size===1?a[0].album.replace(/^\d+[-_]/,''):scope.size?(english?"Selected ":'已选 ')+scope.size+(english?" albums":' 个活动'):tr('全部活动');
  $('period').textContent=a.length?[a[0].date,a.at(-1).date].map(t=>t.slice(0,10).replaceAll('-','.')).join('   —   '):'EditDJI';
- $('facts').innerHTML=[['film',a.length+' 条素材'],['clock',fmt(Math.round(a.reduce((n,x)=>n+x.duration,0)))+' 总时长'],['image',a.reduce((n,x)=>n+x.frames.length,0)+' 张关键帧']].map(([i,t])=>'<span>'+icon(i,15)+t+'</span>').join('');
+ $('facts').innerHTML=[['film',a.length+(english?" clips":' 条素材')],['clock',fmt(Math.round(a.reduce((n,x)=>n+x.duration,0)))+(english?" total":' 总时长')],['image',a.reduce((n,x)=>n+x.frames.length,0)+(english?" frames":' 张关键帧')]].map(([i,t])=>'<span>'+icon(i,15)+t+'</span>').join('');
  let [id,k]=saved()[key]||[],x=a.find(y=>y.id===id&&y.frames[k]);
  if(!x){x=a.filter(y=>y.frames.length).sort((u,v)=>heroRank(v)-heroRank(u))[0];k=x?.best||0}
  $('cover').hidden=!x;
@@ -57,7 +57,7 @@ function navigation(){
  $('days').innerHTML=Object.entries(days).map(([d,n])=>'<button data-day="'+esc(d)+'" class="'+(day===d?'on':'')+'">'+icon('cal',15)+esc(d)+'<em>'+n+'</em></button>').join('');
 }
 function textMatch(x){
- let q=$('q').value.trim().toLowerCase(),s=[x.name,x.album,x.camera,x.lens,x.mode,x.memo,x.date,...x.tags,...x.frames.flatMap(f=>[f.subject,f.shot])].join(' ').toLowerCase()
+ let q=$('q').value.trim().toLowerCase(),s=[x.name,x.album,x.camera,x.lens,x.mode,x.memo,x.date,...x.tags,...x.tags.map(tr),...x.frames.flatMap(f=>[f.subject,f.shot,tr(f.subject),tr(f.shot)])].join(' ').toLowerCase()
  if(!q||s.includes(q))return true;
  for(const [a,b] of [['女孩','女生'],['人像','人物'],['海滩','沙滩'],['海景','海边'],['夜晚','夜景']])q=q.replaceAll(a,b);
  const tokens=q.split(/\s+/);
@@ -91,7 +91,7 @@ function findResults(unfold=false){
  }
  if(!ranking&&(order===4||order===5))a.sort((a,b)=>(order===4?1:-1)*a.x.date.localeCompare(b.x.date));
  else a.sort((a,b)=>b.rank-a.rank);
- if(ranking&&queryName!=='相似画面')a=a.slice(0,40);
+ if(ranking&&queryName!==tr('相似画面'))a=a.slice(0,40);
  const groups=new Map();
  for(let r of a){let key=r.x.group||r.x.id;groups.set(key,(groups.get(key)||0)+1)}
  if(!unfold&&fold&&!group){const seen=new Set();a=a.filter(r=>{let key=r.x.group||r.x.id;if(seen.has(key))return false;seen.add(key);r.count=groups.get(key);return true})}
@@ -107,30 +107,30 @@ function findResults(unfold=false){
  return a
 }
 function card({x,k,f,count}){
- const kind=tab===1||$('sort').selectedIndex===3?'Live':$('sort').selectedIndex===2?'技术':'美学';
- const value=kind==='Live'?f.live:kind==='技术'?f.quality:f.beauty;
- const label=x.tags.slice(-2).join(' · ')||[f.subject,f.shot].filter(Boolean).join(' · ')||x.name;
+ const kind=tab===1||$('sort').selectedIndex===3?'Live':$('sort').selectedIndex===2?tr('技术'):tr('美学');
+ const value=kind==='Live'?f.live:kind===tr('技术')?f.quality:f.beauty;
+ const label=x.tags.slice(-2).map(tr).join(' · ')||[f.subject,f.shot].filter(Boolean).map(tr).join(' · ')||x.name;
  const title=esc(code(x));
- return '<article tabindex="0" data-i="'+x.i+'" aria-label="打开 '+title+'"><div class="photo"><img loading="lazy" src="'+photo(f)+'" alt="'+esc(label)+'"><button class="pin '+(x.star?'active':'')+'" data-star="'+x.i+'" aria-pressed="'+!!x.star+'" aria-label="收藏 '+title+'">'+icon('star')+'</button><span class="duration">'+(tab===1?'LIVE · 3s':fmt(x.duration))+'</span>'+(count>1?'<button class="group" data-group="'+x.group+'">'+icon('layers',14)+count+'</button>':'')+'</div><div class="info"><div class="line"><b>'+esc(label)+'</b><div class="push"></div><span class="rating" title="'+kind+'参考分"><small>'+kind+'</small>'+icon('spark',14)+(value??'–')+'</span></div><div class="meta"><span>'+esc(f.shot||'待分析')+'</span>'+esc(f.subject||'')+'<small>'+(tab===1?time(f.start)+' – '+time(f.stop):esc(x.camera.replace('DJI Osmo ',''))+' · '+title)+'</small></div></div></article>'
+ return '<article tabindex="0" data-i="'+x.i+(english?"\" aria-label=\"Open ":'" aria-label="打开 ')+title+'"><div class="photo"><img loading="lazy" src="'+photo(f)+'" alt="'+esc(label)+'"><button class="pin '+(x.star?'active':'')+'" data-star="'+x.i+'" aria-pressed="'+!!x.star+(english?"\" aria-label=\"Favorite ":'" aria-label="收藏 ')+title+'">'+icon('star')+'</button><span class="duration">'+(tab===1?'LIVE · 3s':fmt(x.duration))+'</span>'+(count>1?'<button class="group" data-group="'+x.group+'">'+icon('layers',14)+count+'</button>':'')+'</div><div class="info"><div class="line"><b>'+esc(label)+'</b><div class="push"></div><span class="rating" title="'+kind+(english?" score\"><small>":'参考分"><small>')+kind+'</small>'+icon('spark',14)+(value??'–')+'</span></div><div class="meta"><span>'+esc(tr(f.shot||tr('待分析')))+'</span>'+esc(tr(f.subject||''))+'<small>'+(tab===1?time(f.start)+' – '+time(f.stop):esc(x.camera.replace('DJI Osmo ',''))+' · '+title)+'</small></div></div></article>'
 }
 function render(){
  navigation();if(home){drawShelf();return}$('title').textContent=titles[tab];
- $('categories').innerHTML=['',...subjects.filter(s=>source().some(x=>x.frames.some(f=>f.subject===s)))].map(s=>'<button class="'+(cat===s?'on':'')+'" data-cat="'+s+'">'+(s||'全部')+'</button>').join('');
+ $('categories').innerHTML=['',...subjects.filter(s=>source().some(x=>x.frames.some(f=>f.subject===s)))].map(s=>'<button class="'+(cat===s?'on':'')+'" data-cat="'+s+'">'+(tr(s)||tr('全部'))+'</button>').join('');
  $('landscape').setAttribute('aria-pressed',String(landscape));
  $('collapse').setAttribute('aria-pressed',String(fold));
  $('categories').hidden=tab===4;
  for(let id of ['landscape','collapse','filters','sort','export'])$(id).disabled=tab===4;
  if(tab===4){$('more').hidden=true;$('filters').setAttribute('aria-expanded','false')}
  $('pages').innerHTML='';$('state').innerHTML='';
- if(tab===4){$('grid').innerHTML=errors.filter(inScope).map(e=>'<div class="error"><b>'+esc(e.name)+'</b><p>'+esc(e.reason)+'</p></div>').join('')||'<div class="empty">没有异常文件</div>';$('total').textContent=errors.filter(inScope).length+' 条';results=[];return}
+ if(tab===4){$('grid').innerHTML=errors.filter(inScope).map(e=>'<div class="error"><b>'+esc(e.name)+'</b><p>'+esc(tr(e.reason))+'</p></div>').join('')||(english?"<div class=\"empty\">No file issues</div>":'<div class="empty">没有异常文件</div>');$('total').textContent=errors.filter(inScope).length+(english?" items":' 条');results=[];return}
  results=findResults();const pages=Math.max(1,Math.ceil(results.length/perPage));page=Math.min(page,pages-1);
- $('total').textContent=results.length+' 条';
- const status=[choose?'点一张卡片设为活动封面':'',day,cat,group?'同组画面':'',ranking?'相关度 · '+queryName:'',...['shot','cam','color','min'].map(k=>$(k).value)].filter(Boolean);
- if(status.length||$('q').value||fold)$('state').innerHTML=esc(status.join(' / '))+'<button id="clear">清除条件</button>';
+ $('total').textContent=results.length+(english?" items":' 条');
+ const status=[choose?tr('点一张卡片设为活动封面'):'',day,cat,group?tr('同组画面'):'',ranking?(english?"Relevance · ":'相关度 · ')+queryName:'',...['shot','cam','color','min'].map(k=>$(k).value)].filter(Boolean);
+ if(status.length||$('q').value||fold)$('state').innerHTML=esc(status.map(tr).join(' / '))+(english?"<button id=\"clear\">Clear filters</button>":'<button id="clear">清除条件</button>');
  visible=results.slice(page*perPage,(page+1)*perPage);
  $('grid').innerHTML=visible.map(card).join('')+'';
- if(!visible.length)$('grid').innerHTML='<div class="empty">'+(!items.length?'暂无素材，将活动目录拖到入库脚本开始分析。':tab===2?'没有符合条件的收藏，点卡片上的星标即可收藏。':'没有匹配的素材，试试其他条件。')+'</div>';
- if(pages>1)$('pages').innerHTML='<button data-step="-1" '+(!page?'disabled':'')+'>上一页</button>'+(page+1)+' / '+pages+'<button data-step="1" '+(page+1>=pages?'disabled':'')+'>下一页</button>';
+ if(!visible.length)$('grid').innerHTML='<div class="empty">'+(!items.length?tr('暂无素材，将活动目录拖到入库脚本开始分析。'):tab===2?tr('没有符合条件的收藏，点卡片上的星标即可收藏。'):tr('没有匹配的素材，试试其他条件。'))+'</div>';
+ if(pages>1)$('pages').innerHTML='<button data-step="-1" '+(!page?'disabled':'')+(english?">Previous</button>":'>上一页</button>')+(page+1)+' / '+pages+'<button data-step="1" '+(page+1>=pages?'disabled':'')+(english?">Next</button>":'>下一页</button>');
 }
 
 function reset(keepTab=false){
@@ -165,15 +165,15 @@ $('sort').onchange=()=>{page=0;ranking=null;render()};
 $('q').oninput=()=>{if(home){showWork();tab=0}request++;ranking=null;page=0;if(tab===4)tab=0;render()};
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!$('semantic').hidden)$('semantic').click()};
 button('semantic',async()=>{
- if(home)showWork();const q=$('q').value.trim();if(!q)return $('q').focus();
- const token=++request;$('semantic').disabled=true;$('semantic').textContent='检索中…';
- try{let r=await api('/clip?q='+encodeURIComponent(q));if(token!==request)return;ranking=r;queryName=q;page=0;group='';if(tab===4)tab=0;render()}
- catch{toast('模型不可用，可用关键词检索')}
- finally{$('semantic').disabled=false;$('semantic').innerHTML=icon('spark')+'画面搜索'}
+ if(home)showWork();const q=visualQuery($('q').value.trim());if(!q)return $('q').focus();
+ const token=++request;$('semantic').disabled=true;$('semantic').textContent=tr('检索中…');
+ try{let r=await api('/clip?q='+encodeURIComponent(q));if(token!==request)return;ranking=r;queryName=$('q').value.trim();page=0;group='';if(tab===4)tab=0;render()}
+ catch{toast(tr('模型不可用，可用关键词检索'))}
+ finally{$('semantic').disabled=false;$('semantic').innerHTML=icon('spark')+tr('画面搜索')}
 });
 function flags(){
- $('fav').innerHTML=icon('star')+(cur.star?(cur.pick!==cur.frames[j]?.file?'改选此帧':isLive()&&cur.startMs!==startMs?'更新选区':'已收藏'):'收藏');$('fav').classList.toggle('active',!!cur.star);
- $('skip').textContent=cur.skip?'恢复':'排除'
+ $('fav').innerHTML=icon('star')+(cur.star?(cur.pick!==cur.frames[j]?.file?tr('改选此帧'):isLive()&&cur.startMs!==startMs?tr('更新选区'):tr('已收藏')):tr('收藏'));$('fav').classList.toggle('active',!!cur.star);
+ $('skip').textContent=cur.skip?tr('恢复'):tr('排除')
 }
 async function save(x){
  await post('/note',{id:x.id,star:x.star,skip:x.skip,memo:x.memo,pick:x.pick,startMs:x.startMs??null});
@@ -182,7 +182,7 @@ async function save(x){
 async function toggle(x,key){let old=x[key],pick=x.pick,prior=x.startMs;x[key]=+!old;
  if(key==='star')x.pick=x.star?($('modal').open?x.frames[j].file:results.find(r=>r.x===x)?.f.file):null;
  if(key==='star')x.startMs=!x.star?null:$('modal').open?(isLive()?startMs:null):tab===1?Math.round(results.find(r=>r.x===x).f.start*1000):null;
- try{await save(x)}catch{x.startMs=prior;x[key]=old;x.pick=pick;toast('保存失败，请检查本地服务')}}
+ try{await save(x)}catch{x.startMs=prior;x[key]=old;x.pick=pick;toast(tr('保存失败，请检查本地服务'))}}
 function stop(){
  clearTimeout(delay);
  ticket++;if(videoUrl){URL.revokeObjectURL(videoUrl);videoUrl=null}
@@ -190,23 +190,23 @@ function stop(){
 }
 function frame(n){
  stop();j=n;let f=displayFrame(cur,j);setupRange(f);flags();
- $('fav').title=cur.pick===f.file?'已收藏当前时间点':'收藏此时间点';
- $('stage').innerHTML='<img alt="所选采样帧" src="'+photo(f)+'">';
+ $('fav').title=cur.pick===f.file?tr('已收藏当前时间点'):tr('收藏此时间点');
+ $('stage').innerHTML=(english?"<img alt=\"Selected frame\" src=\"":'<img alt="所选采样帧" src="')+photo(f)+'">';
  if(!isLive()){let still=new Image(),token=ticket;
  still.onload=()=>{if(token===ticket)$('stage').replaceChildren(still)};
- still.alt='所选采样帧';still.src='/still?id='+cur.id+'&j='+j;}
+ still.alt=tr('所选采样帧');still.src='/still?id='+cur.id+'&j='+j;}
  $('strip').innerHTML=cur.frames.map((f,k)=>'<button data-frame="'+k+'" class="'+(k===j?'on':'')+'"><img alt="" src="'+photo(f)+'">'+time(f.t)+'</button>').join('');
  $('strip').querySelector('.on').scrollIntoView({block:'nearest',inline:'center'});
- $('desc').textContent=[cur.lens,cur.mode,cur.lut,cur.audio?'有声':'无声',...cur.tags].filter(Boolean).join(' · ');
- $('details').innerHTML='<div class="labels"><select aria-label="修正景别" id="fixShot">'+options([...shots,'未分类'],f.shot)+'</select><select aria-label="修正主体" id="fixType">'+options([...subjects,'未分类'],f.subject)+'</select><button id="correct">修正</button></div><div class="sub">'+(f.corrected?'已人工修正':'模型估计 · 可逐帧修正')+'　'+time(f.t)+'</div>';
- $('scores').innerHTML=[['美学参考',f.beauty],['技术质量',f.quality],['Live 适配',f.live]].map(([label,v])=>'<div class="score"><span>'+label+'</span><div class="track"><div style="width:'+(v||0)+'%"></div></div><b>'+(v??'–')+'</b></div>').join('')+
- '<div class="sub">画面平衡 '+(f.balance??'–')+'　色彩 '+(f.color??'–')+'　曝光 '+(f.exposure??'–')+'</div>';
- $('live').innerHTML=f.live!=null?icon('live')+'　Live · 3 秒候选<b>'+time(f.start)+' – '+time(f.stop)+'</b><div class="sub">画面平稳度 '+f.steady+'　·　中间帧作封面</div><button class="lime" id="preview3">'+icon('play')+'播放这 3 秒</button>':cur.duration<3?'原片不足 3 秒，保留为短镜头。':'暂无连续采样数据';
+ $('desc').textContent=[cur.lens,tr(cur.mode),cur.lut,cur.audio?tr('有声'):tr('无声'),...cur.tags.map(tr)].filter(Boolean).join(' · ');
+ $('details').innerHTML=(english?"<div class=\"labels\"><select aria-label=\"Edit shot size\" id=\"fixShot\">":'<div class="labels"><select aria-label="修正景别" id="fixShot">')+options([...shots,'未分类'],f.shot)+(english?"</select><select aria-label=\"Edit subject\" id=\"fixType\">":'</select><select aria-label="修正主体" id="fixType">')+options([...subjects,'未分类'],f.subject)+(english?"</select><button id=\"correct\">Apply</button></div><div class=\"sub\">":'</select><button id="correct">修正</button></div><div class="sub">')+(f.corrected?tr('已人工修正'):tr('模型估计 · 可逐帧修正'))+'　'+time(f.t)+'</div>';
+ $('scores').innerHTML=[[tr('美学参考'),f.beauty],[tr('技术质量'),f.quality],[tr('Live 适配'),f.live]].map(([label,v])=>'<div class="score"><span>'+label+'</span><div class="track"><div style="width:'+(v||0)+'%"></div></div><b>'+(v??'–')+'</b></div>').join('')+
+ (english?"<div class=\"sub\">Balance ":'<div class="sub">画面平衡 ')+(f.balance??'–')+(english?"　Color ":'　色彩 ')+(f.color??'–')+(english?"　Exposure ":'　曝光 ')+(f.exposure??'–')+'</div>';
+ $('live').innerHTML=f.live!=null?icon('live')+(english?"　Live · 3 s candidate<b>":'　Live · 3 秒候选<b>')+time(f.start)+' – '+time(f.stop)+(english?"</b><div class=\"sub\">Stability ":'</b><div class="sub">画面平稳度 ')+f.steady+(english?"　· Middle frame cover</div><button class=\"lime\" id=\"preview3\">":'　·　中间帧作封面</div><button class="lime" id="preview3">')+icon('play')+(english?"Play 3 seconds</button>":'播放这 3 秒</button>'):cur.duration<3?tr('原片不足 3 秒，保留为短镜头。'):tr('暂无连续采样数据');
  if($('preview3'))button('preview3',()=>{liveMode=true;frame(j)});
  if(isLive()){updateRange();play('live',true)}
  button('correct',async()=>{
- let shot=$('fixShot').value,subject=$('fixType').value;if([shot,subject].includes('未分类'))return toast('请先选择主体和景别');
- try{await post('/correct',{id:cur.id,file:f.file,shot,subject});Object.assign(cur.frames[j],{shot,subject,corrected:true});$('details').querySelector('.sub').textContent='已人工修正　'+time(f.t);render();toast('已保存本帧修正')}catch{toast('修正失败')}
+ let shot=$('fixShot').value,subject=$('fixType').value;if([shot,subject].includes('未分类'))return toast(tr('请先选择主体和景别'));
+ try{await post('/correct',{id:cur.id,file:f.file,shot,subject});Object.assign(cur.frames[j],{shot,subject,corrected:true});$('details').querySelector('.sub').textContent=(english?"Manually corrected　":'已人工修正　')+time(f.t);render();toast(tr('已保存本帧修正'))}catch{toast(tr('修正失败'))}
  })
 }
 function openItem(r){
@@ -218,31 +218,31 @@ function openItem(r){
 }
 async function play(mode=isLive()?'live':'full',muted=false){
  const live=mode==='live';
- stop();let token=ticket;$('stage').textContent='正在解码…';
+ stop();let token=ticket;$('stage').textContent=tr('正在解码…');
  try{let r=await fetch('/preview?id='+cur.id+'&j='+j+(live?'&live=1&ms='+startMs:mode==='full'?'&full=1':isLive()?'&ms='+startMs:''));if(!r.ok)throw Error();
  let blob=await r.blob();if(token!==ticket)return;let v=document.createElement('video');videoUrl=URL.createObjectURL(blob);v.src=videoUrl;v.controls=true;v.playsInline=true;v.loop=live;v.muted=muted;$('stage').replaceChildren(v);v.play().catch(()=>{})}
- catch{if(token===ticket)$('stage').textContent='预览失败，请定位原片检查'}
+ catch{if(token===ticket)$('stage').textContent=tr('预览失败，请定位原片检查')}
 }
 function move(dir){
- if($('memo').value!==cur.memo&&!confirm('备注未保存，放弃修改？'))return;
+ if($('memo').value!==cur.memo&&!confirm(tr('备注未保存，放弃修改？')))return;
  let pos=results.findIndex(r=>r.x===cur);if(!results.length)return;
  openItem(results[(Math.max(0,pos)+dir+results.length)%results.length])
 }
 button('prev',()=>move(-1));button('next',()=>move(1));
 button('close',()=>$('modal').close());$('modal').onclose=stop;
 button('fav',async()=>{
- if(cur.star&&(cur.pick!==cur.frames[j].file||isLive()&&cur.startMs!==startMs)){let old=cur.pick,prior=cur.startMs;cur.pick=cur.frames[j].file;cur.startMs=isLive()?startMs:null;try{await save(cur);toast('已更新收藏时间点')}catch{cur.startMs=prior;cur.pick=old;toast('保存失败')}}
+ if(cur.star&&(cur.pick!==cur.frames[j].file||isLive()&&cur.startMs!==startMs)){let old=cur.pick,prior=cur.startMs;cur.pick=cur.frames[j].file;cur.startMs=isLive()?startMs:null;try{await save(cur);toast(tr('已更新收藏时间点'))}catch{cur.startMs=prior;cur.pick=old;toast(tr('保存失败'))}}
  else toggle(cur,'star')
 });button('skip',()=>toggle(cur,'skip'));
-button('save',async()=>{let x=cur,old=x.memo;x.memo=$('memo').value;try{await save(x);toast('备注已保存')}catch{x.memo=old;toast('保存失败')}});
+button('save',async()=>{let x=cur,old=x.memo;x.memo=$('memo').value;try{await save(x);toast(tr('备注已保存'))}catch{x.memo=old;toast(tr('保存失败'))}});
 $('strip').onclick=e=>{let b=e.target.closest('button');if(b)frame(+b.dataset.frame)};
 button('play',()=>play());
-button('similar',async()=>{try{let r=await api('/search?q='+cur.id+':'+j);$('modal').close();reset(tab===1);ranking=r;queryName='相似画面';render();scrollTo(0,0)}catch{toast('无法检索相似画面')}});
-button('locate',async()=>{try{await post('/locate',{id:cur.id})}catch{toast('无法定位原片')}});
+button('similar',async()=>{try{let r=await api('/search?q='+cur.id+':'+j);$('modal').close();reset(tab===1);ranking=r;queryName=tr('相似画面');render();scrollTo(0,0)}catch{toast(tr('无法检索相似画面'))}});
+button('locate',async()=>{try{await post('/locate',{id:cur.id})}catch{toast(tr('无法定位原片'))}});
 button('export',()=>{
- if(!results.length)return toast('当前没有可导出素材');
- const rows=results.map(({x,f})=>[x.name,x.id,x.album,x.date,x.camera,x.mode,f.t,f.shot,f.subject,f.beauty,f.quality,f.live,f.start,f.stop,x.star,x.memo,f.custom?'手动选区':f.start!=null?'系统建议':'无']);
- rows.unshift(['原片','SHA256','活动','日期','设备','色彩模式','关键帧秒','景别','主体','美学参考','技术参考','Live 参考','入点秒','出点秒','收藏','备注','区间来源']);
+ if(!results.length)return toast(tr('当前没有可导出素材'));
+ const rows=results.map(({x,f})=>[x.name,x.id,x.album,x.date,x.camera,tr(x.mode),f.t,tr(f.shot),tr(f.subject),f.beauty,f.quality,f.live,f.start,f.stop,x.star,x.memo,f.custom?tr('手动选区'):f.start!=null?tr('系统建议'):tr('无')]);
+ rows.unshift([tr('原片'),'SHA256',tr('活动'),tr('日期'),tr('设备'),tr('色彩模式'),tr('关键帧秒'),tr('景别'),tr('主体'),tr('美学参考'),tr('技术参考'),tr('Live 参考'),tr('入点秒'),tr('出点秒'),tr('收藏'),tr('备注'),tr('区间来源')]);
  let csv=rows.map(row=>row.map(t=>'"'+String(t??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='EditDJI_'+titles[tab]+'_'+results.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 });
@@ -255,8 +255,8 @@ document.addEventListener('keydown',e=>{
 });
 function loadLibrary(data){
  items=data.items;errors=data.errors;items.forEach((x,i)=>x.i=i);$('semantic').hidden=!data.clip;
- $('more').innerHTML=filter('shot','全部景别',shots)+filter('cam','全部设备',items.map(x=>x.camera))+filter('color','全部色彩',items.map(x=>x.mode))+'<select id="min" aria-label="最低美学分"><option value="">全部分数</option><option value="80">美学 ≥ 80</option><option value="90">美学 ≥ 90</option></select>';
+ $('more').innerHTML=filter('shot',tr('全部景别'),shots)+filter('cam',tr('全部设备'),items.map(x=>x.camera))+filter('color',tr('全部色彩'),items.map(x=>x.mode))+(english?"<select id=\"min\" aria-label=\"Minimum score\"><option value=\"\">All scores</option><option value=\"80\">Visual ≥ 80</option><option value=\"90\">Visual ≥ 90</option></select>":'<select id="min" aria-label="最低美学分"><option value="">全部分数</option><option value="80">美学 ≥ 80</option><option value="90">美学 ≥ 90</option></select>');
  $('more').onchange=()=>{page=0;render()};
  cover();render()
 }
-window.addEventListener('DOMContentLoaded',()=>api('/library').then(loadLibrary).catch(e=>{$('grid').innerHTML='<p class="empty">读取失败，请重新启动本地服务。</p>';console.error(e)}))
+window.addEventListener('DOMContentLoaded',()=>api('/library').then(loadLibrary).catch(e=>{$('grid').innerHTML=(english?"<p class=\"empty\">Restart the local service and try again.</p>":'<p class="empty">读取失败，请重新启动本地服务。</p>');console.error(e)}))
