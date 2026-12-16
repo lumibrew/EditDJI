@@ -1,6 +1,6 @@
 # 导出第一条 Live
 
-[返回 EditDJI](../README.zh-CN.md) · [安装](start.md) · [剪辑手册](editing.md)
+[返回 EditDJI](../README.md) · [安装](start.md) · [剪辑手册](editing.md)
 
 ## 在选片台完成导出
 

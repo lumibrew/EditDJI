@@ -1,6 +1,6 @@
 # 用你常用的 AI 剪 Vlog
 
-[返回首页](../README.zh-CN.md) · [选片台直接导出 Live](live.md)
+[返回首页](../README.md) · [选片台直接导出 Live](live.md)
 
 **没有选过片也能开始。** 在助手里打开项目，直接告诉它「请读 AGENTS.md，导入 D:\Videos\Week，整批自动选片，剪一条 30 秒的下班日记，直接出初版并检查音画」。[环境准备](start.md)
 

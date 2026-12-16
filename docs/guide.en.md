@@ -1,6 +1,6 @@
 # EditDJI guide
 
-[English home](../README.md) · [Chinese guide](start.md)
+[English home](../README.en.md) · [Chinese guide](start.md)
 
 ## Start with an idea
 

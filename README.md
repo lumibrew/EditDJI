@@ -1,48 +1,73 @@
-**English** / [Simplified Chinese](README.zh-CN.md)
+**简体中文** / [English](README.en.md)
 
 # EditDJI
 
-**Give your AI assistant a folder of DJI footage and a story idea. It can pick the shots, build a sequence and render a first cut.** Index the footage locally once, then reuse it for a weekend vlog, a travel diary or a completely different cut.
+**面向大疆素材的视频剪辑 Agent。** 把一整批素材和一句想法交给 AI，它会自己选镜头、排故事、剪出初版。素材只在本地分析一次，之后可以反复选片、调色、剪辑。它会按镜头打分和归类，针对大疆素材做色彩还原、防抖、美颜和机型水印，也能为旅拍推测地点、设计故事线，用手绘角色给画面加上情绪，并导出 Live 视频和 Live 三拼。
 
-![Share a folder and an idea, index locally once, let AI edit, then review or tell another story](docs/assets/cover-en.jpg)
+![给出文件夹和想法 → 本地分析一次 → AI 自动剪辑 → 查看初版，换个故事继续剪](docs/assets/cover.jpg)
 
-## What happens to a full memory card?
+## 它和其他剪辑 Agent 的不同
 
-| Editing problem | How EditDJI helps |
-| --- | --- |
-| A dozen takes of the same scene | Local sampling, shot scores and similar-shot groups help your assistant shortlist takes. It can check motion and expressions in the originals before you watch a single clip. |
-| A new idea for yesterday’s footage | Reuse the index, favorites and saved time ranges. Your assistant can find a different moment in a long take without sending the entire library to a model again. |
-| Flat Log footage mixed with bright skies and dark streets | Check the camera and color profile, restore selected shots and match exposure, white balance and skin tones. Compare Natural, Island Blue and Warm Film on the same frame. |
-| A sequence that feels like a camera roll | Connect everyday moments through sound and motion. For trips, use timestamps, landmarks and optional itinerary notes to suggest a route. Uncertain locations stay unconfirmed. |
+### 1. 大批素材只分析一次，之后可以长期反复剪
 
-## Get a first cut with one prompt
+本地抽帧后，镜头会自动打分，相似画面会归到一组。选片台可以按主体、景别、设备和色彩筛选，也可以比较相似镜头、收藏时间点。索引、收藏和手动标记会留下来，同一批素材下次换个想法，不用重新分析。
 
-Download and unzip the project. Open the folder in Codex or Cursor, or start Claude Code or Gemini CLI there. Replace the path below and send the prompt. **You can skip the shot browser entirely.**
+![冲绳旅行选片台：186 条素材，可按主体、景别、设备筛选，查看美学分，折叠相似画面并收藏时间点](docs/assets/desk.jpg)
 
-> Read AGENTS.md, check the setup and import D:\Videos\Weekend. Choose shots from the whole folder for a 30-second weekend vlog. Start at the busiest moment and let the pace slow down. Keep two moments of location sound. Render a first cut and check the picture and audio.
+![分析一次，换个故事继续剪：相机原片 → 本地素材库（抽帧、评分、归类）→ 选片台，之后交给剪辑 Agent 或直接导出；选区与收藏可以复用](docs/assets/workflow.jpg)
 
-Use Windows 11, Python 3.12–3.14, FFmpeg and FFprobe. Bring an AI assistant that can read local files, inspect images and run commands. For a preview of the direction, end with “Suggest two treatments and wait before rendering.”
+### 2. 按大疆素材的特点做专业处理
 
-[Setup and editing guide](docs/guide.en.md) · [Agent instructions](AGENTS.md) · [Chinese guide](docs/start.md)
+- **色彩还原**：先按机型和色彩模式分组。Rec.709 直接处理，确定的 D-Log、D-Log 2 只用相符的还原 LUT，HLG 单独做色调映射，无法确认时保留原色参考并提示。
+- **镜头匹配**：选择白衣、云、肤色等重复出现的参照物，先匹配曝光和白平衡，再调对比度和局部颜色。
+- **防抖**：按镜头判断。固定建筑、街道和手持人像可以逐镜试防抖；水纹、船行和快速跟拍容易误判，会比较地平线和边角后再决定。
+- **美颜**：默认关闭，只有你同意后才开启，并先在同一帧做左右对比。轻调只做轻微提亮和柔化，不改脸型。
+- **水印**：按机型匹配对应的相机水印，按需添加。
 
-## One Okinawa trip, two different cuts
+### 3. 内置调色预设，做出更有电影感的画面
 
-**60 seconds · Island Wind**
+自然、海岛蓝、暖胶片可以在同一帧上比较：自然版保留阴晴差异，海岛版把浅滩和远海分开，暖调适合街景。另外还有 look01 到 look16 等风格预设可以试色。风格 LUT 用在色彩还原之后，不会拿来代替还原。
 
-“Start with footsteps in town. Bring in the wind before we see the sea. End on a long shot without narration.”
+![同一处街景的自然、海岛蓝和暖胶片试色](docs/assets/looks.jpg)
 
-**20 seconds · Street Corners**
+### 4. 旅拍可以推测地点，并据此设计故事线
 
-“Use the same album. Stay on the streets this time. Cut between spinning wheels, people turning and passing signs. Match the final movement to the opening shot.”
+旅行素材会结合拍摄时间、地标和可选的行程来推测地点、梳理路线。证据不足的地点会写成候选或泛称，并标为待确认，不会凭相似的海滩编造行程。镜头不按时间流水账排列，而是按故事重新设计顺序。
 
-Reuse the same index and save each timeline separately. Ask for stabilization on shaky shots, light retouching by request, a camera-specific watermark or a hand-drawn accent at a turning point.
+下面是用 EditDJI 剪出的 60 秒成片《宫古蓝的岛与风》：从“我把日历空了几天”开始，经过飞机、平良街头、宫古神社和下地岛，最后停在海边，“只赶上了一场退潮”。画面上标出了各地点。
 
-## Want to steer the edit?
+![《宫古蓝的岛与风》的故事线与地点标注](docs/assets/storyboard.jpg)
 
-Run **Start EditDJI.cmd** → **Import folder** → **AI edit**. By default your assistant gets the entire album, minus excluded clips. Limit it to filtered results or favorites if you like. Choose a plan or a first cut.
+同一趟旅行，也可以换个故事再剪，比如 20 秒的《街角》。[查看海岛制作案例](docs/island.md)
 
-**Copy AI prompt** saves a local brief and copies instructions to paste into your assistant. The browser sends nothing automatically. Switch between English and Chinese in the sidebar.
+### 5. 用手绘角色表达情绪，让画面更有趣味
 
-![The Okinawa library with subject filters, shot scores, similar shots and favorites](docs/assets/desk-en.jpg)
+在有明确情绪、画面有留白的位置，可以加上手绘的动物或人物，用表情、动作和风线这类小元素表现当下的心情。制作手册按“发现新鲜事”“迎风放松”“慢下来”等心情，给出了对应的表情和线条。样片里的小山雀出现在飞机机翼上、下地岛的自行车旁和结尾的海边，分别对应好奇、愉快和安静。没有合适的位置，或你只想要简洁实拍时，会保持纯实拍。
 
-You can also [export a graded 3-second clip or a seamless vertical triptych](docs/guide.en.md#live-export) with a camera watermark and convert it to a Live Photo on your phone.
+![样片《宫古蓝的岛与风》中，手绘小山雀出现在飞机机翼上、下地岛自行车旁和结尾的海边](docs/assets/handdrawn.jpg)
+
+### 6. 自动挑选 Live 素材，导出带效果的 Live 视频和 Live 三拼
+
+按 Live 适配分筛选镜头，每条导出 3 秒。导出时可以加上调色、机型水印和贴纸；三拼会把三条横屏画面无缝拼成 9:16 竖屏。导出的是 MP4，转成手机上的 Live 图还需要在手机上完成。
+
+![带调色、水印和贴纸的 Live 画面，以及竖屏三拼](docs/assets/live.jpg)
+
+![导出 Live：选择单幅或三拼、调色、按机型添加水印和浮动贴纸，下载 3 秒 MP4](docs/assets/export.jpg)
+
+## 第一次剪，直接说一句
+
+下载并解压项目，在 Codex 或 Cursor 中打开整个文件夹，或在目录中启动 Claude Code、Gemini CLI。把下面的路径换成你的素材目录，发给助手即可。**不用先打开选片台。**
+
+> 请读 AGENTS.md，检查环境，导入 D:\Videos\Weekend。整批交给你选，剪一条 30 秒的周末 Vlog。从最忙的一刻开始，最后慢下来。保留两处现场声，直接导出初版并检查音画。
+
+需要 Windows 11、Python 3.12–3.14、FFmpeg 和 FFprobe。自动剪辑由你使用的 AI 助手执行，需要能读本地文件、看图和运行命令。只想先看想法，把最后一句换成「先给我两个方案，暂时不渲染」。
+
+[安装与排错](docs/start.md) · [不同 AI 怎么用](docs/assistants.md) · [制作手册](docs/editing.md) · [Live 导出](docs/live.md)
+
+## 想自己参与时，打开选片台
+
+双击 **Start EditDJI.cmd** → **导入活动** → **AI 自动选片**。默认交给 AI 整个活动，已排除的素材会跳过。想限制范围时再选「当前结果」或收藏。可以先看方案，也可以直接剪出初版。
+
+点 **交给 AI** 会在本机保存清单并复制指令。把指令粘贴到打开了项目的助手中即可。网页不会自动外发素材。侧栏可切换中文和英文。
+
+选片台也能独立使用。[导出带调色和相机水印的 3 秒 Live 视频或无缝三拼](docs/live.md)，再用手机转为实况照片。

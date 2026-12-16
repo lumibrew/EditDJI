@@ -12,6 +12,7 @@ files += ['CLAUDE.md','GEMINI.md','docs/assistants.md','docs/assets/export.jpg',
           'scripts/launch.py','scripts/delivery.js','scripts/delivery.py']
 files += ['scripts/assets.json', 'scripts/bundle.py', *ASSETS]
 files += ['README.zh-CN.md', 'docs/guide.en.md', 'scripts/locale.js', 'docs/assets/cover-en.jpg', 'docs/assets/desk-en.jpg']
+files += ['README.en.md', 'docs/assets/storyboard.jpg', 'docs/assets/handdrawn.jpg']
 assert all(n.isascii() for n in files)
 assert len(files)==len(set(files))
 name='EditDJI-source.tmp.zip'

@@ -1,6 +1,6 @@
 # 安装和使用选片台
 
-[返回 EditDJI](../README.zh-CN.md) · [导出 Live](live.md)
+[返回 EditDJI](../README.md) · [导出 Live](live.md)
 
 ## 快速开始
 
