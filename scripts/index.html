@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EditDJI · 本地选片台</title><link rel="stylesheet" href="/style.css"><script defer src="/locale.js"></script><script defer src="/app.js"></script><script defer src="/workspace.js"></script><script defer src="/brief.js"></script><script defer src="/delivery.js"></script></head>
+<title>EditDJI · 本地选片台</title><link rel="stylesheet" href="/style.css"><script defer src="/locale.js"></script><script defer src="/app.js"></script><script defer src="/workspace.js"></script><script defer src="/delivery.js"></script><script defer src="/brief.js"></script></head>
 <body><aside id="side">
 <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="11" fill="#c6fc63"/><path d="M7 16V9h8m6 0h8v7m0 4v7h-8m-6 0H7v-7" stroke="#16200f" stroke-width="2.5"/><path fill="#16200f" d="m15 12 9 6-9 6z"/></svg>EditDJI</div>
 <div class="caption">工作台</div><button id="home" data-icon="folder">活动相册</button><nav id="nav"></nav>
@@ -14,7 +14,7 @@
 <div class="wrap">
 <div id="job" hidden></div>
 <section id="shelf" hidden><div class="line"><h1>活动相册</h1><div class="push"></div><button id="browseAll">查看全部素材</button></div><p id="overview"></p><div id="books"></div></section>
-<div class="line" id="scopebar"><button id="scopeBtn" data-icon="folder">全部活动</button><span id="scopeText"></span><div class="push"></div><button id="liveOpen" data-icon="live" title="选择单幅或三拼，下载 3 秒视频或中间帧图片">导出 Live</button><button class="lime" id="briefOpen" data-icon="spark">AI 自动选片</button></div>
+<div class="line" id="scopebar"><button id="scopeBtn" data-icon="folder">全部活动</button><span id="scopeText"></span><div class="push"></div><button class="lime" id="briefOpen" data-icon="spark">AI 自动选片</button></div>
 <div id="work">
 <section id="hero"><img id="cover" alt=""><div class="veil"></div>
 <div class="heroCopy"><div id="period"></div><h1 id="heading">本地素材库</h1><div id="facts"></div></div>
@@ -28,7 +28,7 @@
 <dialog id="modal"><div class="dialogTop"><div><b id="name"></b><small id="meta"></small></div><div class="push"></div><button id="prev" data-icon="left" aria-label="上一条"></button><button id="next" data-icon="right" aria-label="下一条"></button><button id="close" data-icon="x" aria-label="关闭"></button></div>
 <div class="review"><div class="player"><div id="stage"></div><div id="strip"></div>
 <section id="trim" hidden>
-<div class="line"><b>Live · 3 秒选区</b><span id="spanTime"></span><div class="push"></div><button id="liveHere" class="lime">导出 Live</button><button id="resetRange">恢复推荐</button></div>
+<div class="line"><b>Live · 3 秒选区</b><span id="spanTime"></span><div class="push"></div><button id="resetRange">恢复推荐</button></div>
 <div id="rail"><div id="band"></div><input type="range" id="range" min="0" step="1" aria-label="移动固定三秒区间"></div>
 <div class="line"><button id="minus">− 0.1 s</button><span id="middle"></span><button id="plus">+ 0.1 s</button><div class="push"></div><button id="showMiddle">查看中间帧</button></div>
 </section><div class="playerButtons"><button class="lime" id="play" data-icon="play">播放全片</button><button id="context">查看前后</button><button id="similar" data-icon="layers">查找相似镜头</button><button id="locate" data-icon="folder">定位原片</button></div>
@@ -39,15 +39,29 @@
 <dialog id="importDialog"><h2>导入活动</h2><p>选择视频文件夹或粘贴完整路径。仅在本机读取，重复导入会复用已有分析。</p><input id="folderPath" placeholder="本机文件夹完整路径" aria-label="活动文件夹路径"><div class="line"><button id="pickFolder">浏览文件夹</button><div class="push"></div><button id="cancelImport">取消</button><button class="lime" id="runImport">导入路径</button></div></dialog>
 <dialog id="compare"><div class="line"><h2>同组镜头对比</h2><div class="push"></div><button id="endCompare">关闭</button></div><div id="pairs"></div></dialog>
 <dialog id="brief" aria-labelledby="briefTitle">
- <div class="line"><small>EditDJI　/　剪辑助手</small><div class="push"></div><button id="briefClose" aria-label="关闭剪辑需求">关闭</button></div>
- <h2 id="briefTitle">这次想剪什么？</h2>
- <p id="briefCount"></p>
- <div class="briefGrid">
- <label>素材范围<select id="brSource"><option value="auto">AI 自动选片 · 整个活动</option><option value="results">当前结果</option><option value="stars">活动内收藏</option></select></label>
- <label>成片形式<select id="brFormat"><option>60 秒 Vlog</option><option>30 秒 Vlog</option><option>3 秒 Live 素材</option></select></label>
+ <div class="line"><h2 id="briefTitle">这次想剪什么？</h2><div class="push"></div><button id="briefClose" aria-label="关闭剪辑需求">×</button></div>
+ <div id="brForm">
+ <div class="line" id="brScope"><select id="brSource" aria-label="素材范围"><option value="auto">整个活动</option><option value="results">当前结果</option><option value="stars">活动内收藏</option></select><span id="briefCount"></span></div>
+ <div id="brFormat" role="group" aria-label="成片形式">
+ <button value="video" aria-pressed="true"><svg viewBox="0 0 36 30" aria-hidden="true"><rect x="2" y="5" width="32" height="20" rx="4"/><path d="M15 11l7 4-7 4z"/></svg>视频</button>
+ <button value="live" aria-pressed="false"><svg viewBox="0 0 36 30" aria-hidden="true"><circle cx="18" cy="15" r="13" stroke-dasharray="1 3"/><circle cx="18" cy="15" r="9"/><circle cx="18" cy="15" r="5"/></svg>Live 图</button>
+ <button value="triptych" aria-pressed="false"><svg viewBox="0 0 36 30" aria-hidden="true"><rect x="9" y="2" width="18" height="26" rx="3"/><path d="M9 11h18M9 19h18"/></svg>Live 三拼</button>
  </div>
- <p id="autoHint">无需先收藏。AI 可以在活动内比较不同时间点，已排除的素材会跳过。</p><label>剪辑方式<select id="brMode"><option>先看方案，再确认</option><option>直接剪出初版</option></select></label><label>想表达什么？可留空，让助手看素材提案<textarea id="brStory" rows="2" placeholder="比如，下班后绕远路回家，想留下傍晚散步的感觉。"></textarea></label>
- <div class="line"><button id="brDaily">试填日常示例</button><button id="brExample">试填海岛示例</button><button id="brClear">重置</button></div>
+ <label for="brAmount" id="brUnit">视频时长（秒）</label>
+ <div id="brTarget"><div id="brQuick"></div><div id="brCustom"><input type="number" inputmode="numeric" min="1" step="1" id="brAmount" value="60" required aria-describedby="brLimit" placeholder="自定义"><span aria-hidden="true">自定义</span></div></div>
+ <p id="brLimit" role="status"></p>
+ <label for="brMode">想让 AI 先做什么？</label>
+ <select id="brMode"><option>先给我两个方案</option><option>直接做好成品</option></select>
+ <label><span id="brIdea">有什么想法？（选填）</span><textarea id="brStory" rows="2" placeholder="比如，想要轻松的感觉，多留一点海浪声。"></textarea></label>
+ <details id="brMore"><summary>更多设置</summary>
+  <label id="brBeauty" hidden><input type="checkbox" id="brSkin"> 允许 AI 对确认的人脸轻美颜</label>
+ <details id="brNote"><summary>写几句感受（选填）</summary>
+ <label>还记得哪个瞬间？几个词、一句话或一小段诗都可以。
+ <textarea rows="3" id="brOriginal" autocomplete="off" placeholder="那天，我第一次听见……"></textarea></label>
+ <label>叙事文案<select id="brVoice">
+ <option value="auto">由助手建议</option><option value="polish">保留语气，帮我润色</option>
+ <option value="verbatim">照用原文</option><option value="off">不要叙事文案</option></select></label></details>
+ <div class="line" id="brExamples"><button id="brDaily">试填日常示例</button><button id="brExample">试填海岛示例</button></div>
  <details id="brPrefs"><summary>调整画面、音乐和手绘效果</summary>
  <label>场景或行程（选填）<input id="brRoute" placeholder="比如，出门散步、路边的小花、回家"></label>
  <div class="briefGrid">
@@ -58,27 +72,17 @@
  <label>手绘动效<select id="brArt"><option>先建议是否需要</option><option>只加风线和闪光</option><option>手绘角色与表情</option><option>不加</option></select></label>
  <label>声音<select id="brAudio"><option>音乐为主，保留现场声</option><option>现场声为主</option><option>只用原声</option><option>静音</option></select></label>
  </div></details>
- <label>给剪辑 Agent 的说明<textarea id="brText" rows="5" readonly></textarea></label>
- <p>在本地 AI 助手里打开 EditDJI 文件夹。点「交给 AI」保存本地清单并复制指令，再粘贴给助手。网页不会自动发送。清单含文件名和时间码。</p>
- <div class="line"><button id="brFile">下载选片清单</button><button id="brCopy">只复制说明</button><button class="lime" id="brAgent">交给 AI</button></div>
+ <details id="brReview"><summary>查看剪辑说明</summary><textarea id="brText" rows="5" readonly aria-label="给剪辑 Agent 的说明"></textarea></details>
+ <div class="line"><button id="brFile">下载选片清单</button><button id="brCopy">只复制说明</button><button id="brClear">重置</button></div>
+ </details>
+ <div id="brActions"><button class="lime" id="brAgent">复制给 AI 的指令</button><p id="brNext">复制后，粘贴到打开了本项目的 AI 助手里发送。</p></div>
+ </div>
+ <div id="brDone" hidden><h3>指令已复制</h3><p id="brResult"></p><ol><li>在 AI 助手里打开 EditDJI 项目文件夹。</li><li>把指令粘贴到对话框，发送后开始处理。</li></ol><button id="brBack">返回修改</button></div>
  <textarea id="brFallback" hidden readonly aria-label="复制给助手的指令"></textarea><div id="brStatus" role="status"></div>
 </dialog>
-<dialog id="delivery" aria-labelledby="dlTitle">
-<div class="line"><small>EDITDJI　 /　 LIVE</small><div class="push"></div><button id="dlClose" aria-label="关闭导出">关闭</button></div>
-<h2 id="dlTitle">导出 Live</h2>
-<div class="dlBody"><div class="dlPane"><div id="dlScene"></div><small>中间帧构图 · 调色和水印在导出时应用</small></div>
-<div class="dlOptions"><div class="line"><button id="dlOne">单幅</button><button id="dlThree">三拼 · 9∶16</button></div>
-<div id="dlRows"></div>
-<label>调色<select id="dlLook"><option value="natural">自然</option><option value="island">海岛蓝</option><option value="amber">暖胶片</option></select></label>
-<label><input id="dlMark" type="checkbox"> 按机型添加水印</label>
-<label id="dlConfirm" hidden><input id="dlSDR" type="checkbox"> 确认色彩待定的原片是 Rec.709</label>
-<details><summary>添加浮动贴纸（可选）</summary><input id="dlPNG" type="file" accept="image/png"><button id="dlClear">移除</button></details>
-<p id="dlInfo"></p>
-<div class="line"><button id="dlJPG">下载 JPG</button><button class="lime" id="dlMP4">下载 3 秒 MP4</button></div>
-<p role="status" id="dlMsg"></p></div></div></dialog>
 <dialog id="help"><button id="exitHelp" data-icon="x" aria-label="关闭指南"></button><h2>使用指南</h2>
 <h3>导入活动</h3><p>点「导入活动」选择文件夹，或拖到项目的入库脚本。相册按原片所在文件夹分组，点活动范围可多选。</p>
 <h3>找镜头</h3><p>输入文字直接筛选标签、备注、文件名。点「画面搜索」或回车，用本地模型按画面相关度找前 40 条。选择景别或主体后，卡片会切换至匹配的采样帧。</p>
 <h3>选片与导出</h3><p>点击星标收藏当前时间点，同一原片保留一处。打开详情可改选其他帧。普通模式播放完整视频的低清预览。Live 模式默认静音循环 3 秒，拖动选区核对中间帧，点击收藏或更新选区保存。默认推荐顺序会兼顾画面多样性。折叠相似会保留当前排序靠前的素材，点数量标志可并排比较，查找相似镜头则按当前帧的颜色、构图进行排序。选片表导出当前筛选结果，想只导出收藏，请先切到我的收藏。</p>
-<h3>准备剪辑</h3><p>进入活动后点「AI 自动选片」，试填日常或海岛示例。点「交给 AI」，再把指令粘贴给已打开此项目的本地助手。也可以直接点「导出 Live」，选择单幅或三拼后下载。</p><h3>快捷键</h3><p>按 / 搜索，方向键切换素材，空格播放预览，Esc 关闭。更换活动封面时，在素材库选择一张卡片即可。</p></dialog>
+<h3>准备剪辑</h3><p>进入活动后点「AI 自动选片」，试填日常或海岛示例。点「复制给 AI 的指令」，再把指令粘贴给已打开此项目的本地助手。可自定视频秒数、Live 图张数或 Live 三拼组数。</p><h3>快捷键</h3><p>按 / 搜索，方向键切换素材，空格播放预览，Esc 关闭。更换活动封面时，在素材库选择一张卡片即可。</p></dialog>
 <div id="toast" role="status"></div></body></html>

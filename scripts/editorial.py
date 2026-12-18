@@ -1,5 +1,5 @@
 """Explainable, local edit suggestions. Scores are heuristics, not human ratings."""
-from catalog import connect, CACHE, MODEL, DB, json, hashlib
+from catalog import progress, connect, CACHE, MODEL, DB, json, hashlib
 from PIL import Image
 import numpy as np
 from functools import lru_cache
@@ -78,7 +78,7 @@ def analyze():
     for p in DB.parent.glob('*代表帧标签.json'):tags.update(json.loads(p.read_text(encoding='utf8')))
     rows=db.execute('select id,info,frames.data,motion4.data,revision from files join frames using(id) left join motion4 using(id) left join edits using(id) group by id').fetchall()
     count=0
-    for uid,info,frames,motion,old in rows:
+    for uid,info,frames,motion,old in progress(rows,len(rows),70,100):
         fs=json.loads(frames)
         data=json.loads(info)
         t=tags.get(uid,[])
@@ -102,11 +102,19 @@ def analyze():
 def attach(db,items):
     if not db.execute("select 1 from sqlite_master where name='edits'").fetchone():return
     vectors={k[7:]:np.frombuffer(v,'f') for k,v in db.execute("select key,vec from vectors where key like 'cclip1:%'")}
+    # The first 24 RGB cells of each visual descriptor are centered at .45.
+    palette={}
+    for key,raw in db.execute("select key,substr(vec,1,288) from vectors where key like 'visual1:%'"):
+        if len(raw)==288:
+            rgb=np.frombuffer(raw,'f').reshape(24,3).mean(0)+.45
+            palette[key.rsplit(':',1)[-1]]=np.rint(rgb*255).astype(int).tolist()
     for uid,raw in db.execute('select id,data from edits'):
         if uid not in items:continue
         x=items[uid]
         known={f['file']:f for f in json.loads(raw)}
-        for f in x['frames']:f.update(known.get(f['file'],{}))
+        for f in x['frames']:
+            f.update(known.get(f['file'],{}))
+            if f['file'] in palette:f['rgb']=palette[f['file']]
         def rank(f):return .53*f.get('beauty',0)+.27*f.get('quality',0)+.2*f.get('steady',0)
         x['best']=max(range(len(x['frames'])),key=lambda j:rank(x['frames'][j]),default=0)
         x['group']=uid

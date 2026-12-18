@@ -1,89 +1,60 @@
 'use strict';
-(()=>{
- const dialog=$('delivery'),scene=$('dlScene'),msg=$('dlMsg');
- let pool=[], picks=[], busy=false;
- for(let i=1;i<=16;i++){
-   const n=String(i).padStart(2,'0');
-   $('dlLook').add(new Option((english?"Look ":'风格 ')+n,'look'+n));
- }
- function open(here){
-   pool=(tab===4?[]:results).filter(r=>!r.x.skip && r.f.start!=null && r.x.duration>=3)
-    .map(({x,k,f})=>({x,k,start:f.start}));
-   if(here){
-     pool=pool.filter(r=>r.x!==cur);
-     if(!cur.skip && isLive()) pool.unshift({x:cur,k:j,start:startMs/1000});
-     else return;
-     $('stage').querySelector('video')?.pause();
+// Settings are local to this tab. Keep duration and batch sizes independent.
+const deliveryChoice=(()=>{
+ const buttons=[...$('brFormat').querySelectorAll('button')],amount=$('brAmount');
+ amount.onfocus=()=>amount.select();
+ const values={video:'60',live:'1',triptych:'1'};
+ let kind='video';
+ function select(next){
+   kind=next;amount.value=values[kind];
+   for(const b of buttons)b.setAttribute('aria-pressed',b.value===kind);
+   const live=kind!=='video';
+   for(const id of ['brPrefs','brExamples'])$(id).hidden=live;
+   $('brBeauty').hidden=!live;
+   if(!live)$('brSkin').checked=false;
+   const quick=$('brQuick');
+   quick.replaceChildren();
+   for(let i=0;i<3;i++){
+     const btn=document.createElement('button');
+     btn.onclick=()=>{amount.value=btn.value;amount.dispatchEvent(new Event('input',{bubbles:true}))};
+     quick.append(btn)
    }
-   if(!pool.length)return toast(tr('当前没有可用的 3 秒选区，请进入 Live 候选或调整筛选'));
-   picks=[pool[0]];
-   $('dlThree').disabled=pool.filter(r=>r.x.w>=r.x.h).length<3;
-   $('dlSDR').checked=false;
-   $('dlPNG').value='';
-   draw();dialog.showModal();dialog.scrollTop=0;
+   $('brMore').querySelector('summary').textContent=tr(live?'更多设置与美颜':'写几句感受或调整画面、音乐');
+   $('brUnit').textContent=tr({video:'视频时长（秒）',live:'选出多少张',triptych:'选出多少组'}[kind]);
  }
- function draw(){
-   const tri=picks.length===3, rows=$('dlRows');
-   scene.className=tri?'stack':picks[0].x.h>picks[0].x.w?'portrait':'';
-   rows.replaceChildren();scene.replaceChildren();
-   msg.textContent='';
-   $('dlOne').setAttribute('aria-pressed',String(!tri));
-   $('dlThree').setAttribute('aria-pressed',String(tri));
-   picks.forEach((r,n)=>{
-     const img=new Image();
-     img.alt=(english?"Middle ":'中间帧 ')+code(r.x);
-     img.onerror=()=>{img.onerror=null;img.src=photo(r.x.frames[r.k])};
-     img.src='/still?id='+r.x.id+'&j='+r.k+'&ms='+Math.round(r.start*1000);
-     scene.append(img);
-     const label=document.createElement('label'),sel=document.createElement('select');
-     label.textContent=(tri?[tr('上格'),tr('中格'),tr('下格')][n]:tr('素材'))+'　'+time(r.start)+' – '+time(r.start+3);
-     pool.forEach((o,i)=>{
-       if(tri&&o.x.h>o.x.w)return;
-       sel.add(new Option((o.x.star?'★ ':'')+code(o.x)+' · '+o.x.camera.replace('DJI Osmo ','')+' · '+tr(o.x.mode),i,false,o===r))
-     });
-     sel.title=r.x.name;
-     sel.onchange=()=>{
-       const next=pool[Number(sel.value)],other=picks.indexOf(next);
-       if(other>=0)picks[other]=r;
-       picks[n]=next;$('dlSDR').checked=false;draw();
-     };
-     label.append(sel);rows.append(label)
+ for(const b of buttons)b.onclick=()=>{
+   select(b.value);amount.dispatchEvent(new Event('input',{bubbles:true}))
+ };
+ function read(total){
+   const live=kind!=='video',tri=kind==='triptych';
+   const max=live?Math.floor(total/(tri?3:1)):Number.MAX_SAFE_INTEGER;
+   const n=amount.valueAsNumber;
+   values[kind]=amount.value;
+   amount.max=max;
+   const options=live?(max<5?[1,2,3]:[1,3,5]):[15,30,60];
+   [...$('brQuick').children].forEach((btn,i)=>{
+     const v=options[i];
+     btn.hidden=v>max;
+     btn.value=v;
+     btn.textContent=v+(live?(english?'':tri?' 组':' 张'):english?' s':' 秒');
+     btn.setAttribute('aria-pressed',v===n)
    });
-   $('dlConfirm').hidden=!picks.some(r=>r.x.mode==='待确认');
-   $('dlInfo').textContent=tri?tr('三格同时播放，选择已用镜头可互换。贴纸只在中格。'):tr('MP4 静音，JPG 取中间帧。')+($('dlThree').disabled?tr('三拼需当前结果中至少有三条横屏素材。'):'');
+   const valid=Number.isSafeInteger(n)&&n>0&&n<=max;
+   $('brCustom').classList.toggle('preset',valid&&options.includes(n));
+   const limit=$('brLimit');
+   limit.classList.toggle('invalid',!valid);
+   limit.textContent=live?(tri?
+     (english?'3 landscape clips per set · up to '+max+' sets · 9:16':'每组 3 条横屏素材，最多 '+max+' 组 · 竖屏 9∶16'):
+     (english?'Up to '+max+' individual clips':'最多选 '+max+' 张，素材不重复'))+(english?' · 3 s each':' · 每条 3 秒'):'';
+   if(!valid)limit.textContent+=english?' Enter a positive whole number in range.':' 请输入范围内的正整数。';
+   if(!total)limit.textContent=tri?tr('三拼需要至少 3 条横屏素材。'):'';
+   else if(!max)limit.textContent=tr('三拼需要至少 3 条横屏素材。');
+   else if(!live&&valid)limit.textContent='';
+   limit.hidden=!limit.textContent;
+   return valid?(live?{kind,count:n,seconds:3}:{kind,seconds:n}):null
  }
- function png(){
-   const f=$('dlPNG').files[0];
-   if(!f)return null;
-   if(f.size>5*1024*1024)throw Error(tr('请使用小于 5 MB 的透明 PNG'));
-   return new Promise((ok,fail)=>{
-     const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);
-     r.onerror=()=>fail(Error(tr('读取贴纸失败')));r.readAsDataURL(f)
-   })
+ function reset(){
+   Object.assign(values,{video:'60',live:'1',triptych:'1'});$('brSkin').checked=false;select('video')
  }
- async function download(jpg){
-   if(busy)return;
-   if(!$('dlConfirm').hidden&&!$('dlSDR').checked){msg.textContent=tr('有素材缺少色彩标记，请核对拍摄模式。仅确认是 Rec.709 时勾选。');return}
-   busy=true;
-   const active=[...dialog.querySelectorAll('button,select,input')].filter(e=>!e.disabled);
-   active.forEach(e=>e.disabled=true);
-   msg.textContent=tr('正在本机渲染，请稍候…');
-   try{
-     const body={jpg,clips:picks.map(r=>({id:r.x.id,start:r.start})),look:$('dlLook').value,
-       mark:$('dlMark').checked,sdr:$('dlSDR').checked,png:await png()};
-     const res=await fetch('/make-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-     if(!res.ok)throw Error((await res.json()).message||tr('导出失败'));
-     const a=document.createElement('a');a.href=URL.createObjectURL(await res.blob());
-     a.download='EditDJI-'+(picks.length===3?tr('三拼'):tr('单幅'))+'-'+Date.now()+(jpg?'.jpg':'.mp4');
-     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-     msg.textContent=tr('已生成，请查看浏览器下载。');
-   }catch(e){msg.textContent=localError(e.message)}
-   finally{busy=false;active.forEach(e=>e.disabled=false)}
- }
- button('liveOpen',()=>open(false));button('liveHere',()=>open(true));
- button('dlClose',()=>dialog.close());dialog.oncancel=e=>{if(busy)e.preventDefault()};
- button('dlOne',()=>{picks=picks.slice(0,1);draw()});
- button('dlThree',()=>{picks=[...new Set([...picks,...pool])].filter(r=>r.x.w>=r.x.h).slice(0,3);$('dlSDR').checked=false;draw()});
- button('dlClear',()=>{$('dlPNG').value=''});
- button('dlJPG',()=>download(true));button('dlMP4',()=>download(false));
+ return {select,read,reset,get kind(){return kind}}
 })();

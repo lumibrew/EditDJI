@@ -14,6 +14,7 @@ files += ['scripts/assets.json', 'scripts/bundle.py', *ASSETS]
 files += ['README.zh-CN.md', 'docs/guide.en.md', 'scripts/locale.js', 'docs/assets/cover-en.jpg', 'docs/assets/desk-en.jpg']
 files += ['README.en.md', 'docs/assets/storyboard.jpg', 'docs/assets/handdrawn.jpg']
 files += ['docs/assets/workflow-en.jpg', 'docs/assets/looks-en.jpg', 'docs/assets/storyboard-en.jpg', 'docs/assets/handdrawn-en.jpg', 'docs/assets/live-en.jpg', 'docs/assets/export-en.jpg']
+files += ['scripts/shortlist.py', 'scripts/storyboard.py', 'scripts/storyboard.html', 'scripts/test_storyboard.py']
 assert all(n.isascii() for n in files)
 assert len(files)==len(set(files))
 name='EditDJI-source.tmp.zip'
@@ -88,6 +89,52 @@ assert Image.open(io.BytesIO(export(data)[0])).size==(1920,1080)
 assert json.loads(Path(handoff(data)['file']).read_text())['clips']==[row]
 """)
  print('Browser export and AI handoff verified')
+ run(sys.executable,'-c', '''import sys,json
+sys.path.insert(0,'scripts')
+from delivery import handoff
+from pathlib import Path
+row=json.loads(Path('selection.json').read_text())['clips'][0]
+data=dict(brief='Batch',clips=[row],task='first-cut',output=dict(kind='live',count=1,seconds=3),
+          live=dict(look='smart',steady='auto',mark=False,skin=False,sdr=True))
+saved=json.loads(Path(handoff(data)['file']).read_text())
+assert saved['output']==data['output'] and saved['live']==data['live']
+Path('batch.json').write_text(json.dumps(saved))
+for count in (0,2,1.5,True):
+    data['output']['count']=count
+    try:handoff(data)
+    except ValueError:continue
+    raise AssertionError(count)
+''')
+ summary=run(sys.executable,'scripts/shortlist.py','batch.json','--sheet')
+ info=json.loads(summary.splitlines()[0])
+ assert info['groups']==[[1]] and (d/info['sheet']).is_file()
+ run(sys.executable,'scripts/live.py','batch.json','batch','--batch','--picks','1')
+ assert list((d/'batch').iterdir())==[d/'batch/Live-001.mp4']
+ print('Batch Live verified')
+ run(sys.executable,'-c','''import sys,json
+sys.path.insert(0,'scripts')
+from unittest.mock import patch
+import shortlist
+items=[dict(id=str(i),album='Demo',date=f'2026-01-01 10:{i:02}:00',w=640,h=360,skip=i==0,
+            mode='Rec.709',duration=5,group=i//2,
+            frames=[dict(t=2,start=.5,live=85-i//4,beauty=75,steady=80,quality=88,subject=str(i%3),shot='wide')])
+       for i in range(51)]
+rows=[dict(id=x['id'],start=.5,stop=3.5,manual=True) for x in items[:-1]]
+with patch.object(shortlist,'library',return_value=dict(items=items)), patch('subprocess.run',side_effect=AssertionError):
+    for kind,amount,expected in [('live',9,18),('triptych',3,15),('video',60,24)]:
+        data=dict(clips=rows,output=dict(kind=kind,count=amount,seconds=amount))
+        first,details=shortlist.review(data)
+        second,_=shortlist.review(data,2)
+        a=sum(first['groups'],[])
+        assert len(set(a))==expected and 1 not in a and 51 not in a
+        assert not set(a).intersection(sum(second['groups'],[]))
+        assert all(details[n][2]['start']==.5 for n in a)
+        if kind=='video':assert min(a)<10 and max(a)>40
+    assert len(set(x[0]['id'] for x in details.values()))==49
+''')
+ print('Cached shortlist coverage, scope and paging verified')
+ run(sys.executable,'scripts/test_storyboard.py')
+ print('Storyboard and narration verified')
  run('git','init','-q')
  tracked=run('git','-c','core.quotepath=false','ls-files','--others','--exclude-standard').splitlines()
  assert sorted(files)==sorted(tracked),tracked

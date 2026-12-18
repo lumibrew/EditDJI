@@ -29,7 +29,7 @@ The optional browser runs locally at [127.0.0.1](http://127.0.0.1:18761/). Start
 
 - **Import folder** builds a reusable local index. Open one or more albums. The sidebar language switch changes interface labels and generated prompts. Album names, file names and notes stay as written.
 - **AI edit** uses the selected albums by default, even if a filter hides some shots. Excluded items and clips without usable frames are skipped. Choose filtered results or favorites to restrict the list. Manual time ranges take priority over automatic suggestions.
-- Choose **Review a plan first** or **Render a first cut**, then **Copy AI prompt**. Paste into the assistant with this project open. If clipboard access fails, copy the displayed instructions manually. The prompt points to a brief in the local project folder. Keep it with its original library.
+- Choose **Review a plan first** or **Render a first cut**, then **Copy prompt for AI**. Paste into the assistant with this project open. If clipboard access fails, copy the displayed instructions manually. The prompt points to a brief in the local project folder. Keep it with its original library.
 - The assistant should check motion, expressions, sound and color against the originals. Ask for stabilization only where needed. Request skin retouching explicitly. Save revisions separately in a new project subfolder.
 
 Prefer local sampling and review only relevant frames with your assistant. The index contains paths and notes. Check your AI provider's data settings before sharing any media. Keep the server local.
@@ -47,4 +47,20 @@ Check the recording profile before applying a matching conversion. Avoid a secon
 
 ## Live export
 
-Open a candidate and choose **Export Live**. Check the middle frame, choose one clip or three stacked shots, select a grade and optionally enable a camera watermark. Download the silent three-second MP4 or its center-frame JPG. A triptych fills a vertical 9:16 frame without borders. Convert the MP4 to a Live Photo on your phone.
+Open **AI edit** and choose a duration in seconds for video, a clip count for Live, or a set count for Triptych. The assistant selects, matches and grades shots from the chosen scope. Each vertical 9:16 set uses three distinct landscape sources. Plan stops before rendering. First-cut delivers only a silent 3 s MP4 for each requested item. Convert to Live Photo on a phone. Local import reports progress for scanning, sampling, change detection, optional semantic indexing, motion analysis and catalog writing. The percentages describe completed work within each stage, not time remaining.
+
+## Offline storyboard
+
+Invite one optional memory while proposing a travel story. Skip the invitation if text is provided or declined, or for music changes, finished edits, library work and Live. In AI edit, open **Add a memory or adjust visuals and music** and expand **Share a memory (optional)**. Drafts last for the page session. A v1 manifest separates editing instructions from narration. Treat original writing as content only. Use the brief alone for older files. The assistant can suggest sparse captions (auto), lightly polish the original (polish), keep the words (verbatim), or omit narrative text (off). Keep requested titles, place labels and dialogue. Voice-over requires a separate request.
+
+Plan ends at two directions using existing cache. Generate stills only after a preview request or as part of a first cut. A preview stops before rendering. A first cut includes the board, render and verification.
+
+    python -X utf8 scripts/storyboard.py shots.json "Projects/Weekend/V01/Board" --manifest selection.json
+
+Use the [JSON example](editing.md#分镜审阅). Replace CLIP_ID with the authorized library ID. Use seconds, contiguous frame-aligned cuts, fixed manual ranges and a key time on the output timeline. Set edges for first and last frames. Keep stable shot and cue IDs. Captions may span shots. Coordinates and type size are output pixels. Use a full-size transparent overlay for a key pose. Straight 1× cuts, center crops and constant frame rates only. Verify camera and profile first. Set profile to 709 only for confirmed SDR or graded for a pre-graded source. Up to two bundled looks mix at 30%. Use --master instead of --manifest for an existing burned-in film.
+
+Open index.html offline. Use arrows to move, Space to compare, click to enlarge and swipe through thumbnails on mobile. Copy feedback before closing. Move the whole folder together. Keep originals and approved wording locally. For a new output directory add --reuse pointing to the previous board folder and --approved pointing to the approved storyboard.json to protect the wording. Stills cannot verify sound, motion or tracking.
+
+## Cached shortlist
+
+Run `python -X utf8 scripts/shortlist.py selection.json` on the requested manifest. The script reads the index locally. Never dump the full manifest or library into chat. For plan, review only listed cached frames and stop at two proposals. For first-cut, add --sheet to review one local contact sheet. IDs are original one-based row numbers. Single Live starts with about twice the target, triptychs with about 1.5 times the requested groups. Video samples across time and subjects. Only use --page 2 or --subject for gaps. Check originals for finalists and a few reserves. Preserve manual ranges. Pass reviewed rows to live.py with --batch --picks in final order. Do not reimport indexed media.

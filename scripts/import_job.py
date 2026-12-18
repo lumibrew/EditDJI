@@ -44,11 +44,15 @@ def worker(folder):
                 log.write(line)
                 if line.startswith('STEP '):
                     _,step,msg=line.strip().split(' ',2)
-                    state.update(step=int(step),message=msg)
+                    state.update(step=int(step),message=msg,percent=0)
+                elif line.startswith('PROGRESS '):
+                    state.update(percent=int(line.split()[1]))
+                elif line.startswith('SKIP 4'):
+                    state.update(skipped=True)
                 elif line.startswith('files '):state.update(count=int(line.split()[1]))
                 elif line.startswith('FAILED '):state['errors']=state.get('errors',0)+1
         if proc.wait():raise RuntimeError
-        state.update(phase='done',step=6,message='入库完成' if state.get('count') else '此目录没有支持的视频')
+        state.update(phase='done',step=6,percent=100,message='入库完成' if state.get('count') else '此目录没有支持的视频')
     except ValueError as exc:state.update(phase='error',message=str(exc))
     except Exception:state.update(phase='error',message='导入失败，请尝试粘贴目录路径或查看 logs/import.log')
     finally:lock.release()

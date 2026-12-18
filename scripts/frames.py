@@ -42,7 +42,7 @@ if __name__=='__main__':
     db=connect()
     rows={r[0]:r for r in db.execute('select f.id,path,info,version,data from files f left join frames using(id)') if Path(r[1]).exists()}.values()
     with ThreadPoolExecutor(4) as pool:
-        for i,r in enumerate(pool.map(sample,rows)):
+        for i,r in enumerate(progress(pool.map(sample,rows),len(rows))):
             if r:
                 db.execute('insert or replace into frames values (?,?,?)',r)
                 db.commit()

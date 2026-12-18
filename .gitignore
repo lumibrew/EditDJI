@@ -115,3 +115,8 @@
 !/docs/assets/handdrawn-en.jpg
 !/docs/assets/live-en.jpg
 !/docs/assets/export-en.jpg
+
+!/scripts/shortlist.py
+!/scripts/storyboard.py
+!/scripts/storyboard.html
+!/scripts/test_storyboard.py

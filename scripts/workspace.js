@@ -142,9 +142,44 @@ async function beginImport(folder){
 async function poll(watch=false){
  clearTimeout(progressTimer);let s=await api('/progress');
  if(s.phase!=='running'&&!watch)return;
+ const expanded=$('job').querySelector('details')?.open;
  const busy=s.phase==='running';$('importBtn').disabled=busy;$('job').hidden=false;
- $('job').innerHTML='<div class="line"><b>'+esc(s.album||tr('导入活动'))+'</b><span>'+esc(tr(s.message))+'</span><div class="push"></div>'+(busy?(s.step||0)+' / 6':(english?"<button id=\"dismiss\">Close</button>":'<button id="dismiss">关闭</button>'))+'</div>'+(busy?'<progress max="6" value="'+s.step+'"></progress>':'');
- if(busy){progressTimer=setTimeout(()=>poll(true).catch(()=>location.reload()),850);return}
+ $('job').innerHTML='<div class="line"><b>'+esc(s.album||tr('导入活动'))+'</b><span>'+esc(tr(s.message))+'</span><div class="push"></div>'+(busy?(s.step||0)+' / 6':(english?"<button id=\"dismiss\">Close</button>":'<button id="dismiss">关闭</button>'))+'</div>';
+ const steps=document.createElement('div');steps.className='importSteps';
+ const phases=['登记原片与查重','提取关键帧','分析画面变化','建立语义索引','分析运动与景别','更新素材清单'];
+ phases.forEach((title,i)=>{
+   const cell=document.createElement('div'),meter=document.createElement('progress');
+   const skipped=i===3&&s.skipped;
+   const pct=i+1<s.step?100:i+1===s.step?s.percent||0:0;
+   cell.classList.toggle('current',i+1===s.step&&busy);
+   meter.max=100;meter.value=skipped?0:pct;meter.setAttribute('aria-label',tr(title));
+   cell.append(tr(title),meter,skipped?(english?'No model · skipped':'无模型 · 跳过'):pct+'%');
+   steps.append(cell)
+ });
+ if(s.step){
+   const why=document.createElement('details'),title=document.createElement('summary');
+   title.textContent=english?'How local analysis works':'这六步在做什么？';
+   why.open=!!expanded;
+   why.append(title);
+   const notes=english?[
+     'Read camera and color metadata. Identify changed files and duplicates.',
+     'Sample small reference images and measure brightness and detail.',
+     'Compare composition and color. Sample extra frames when the view changes.',
+     'An optional local model indexes images for visual search.',
+     'Estimate stability, shot size and useful three-second windows.',
+     'Combine the local index, groups and saved selections. The agent handles creative choices later.'
+   ]:[
+     '读取机型、色彩模式和时长，检查文件是否新增、变更或重复。',
+     '抽取低清代表帧，记录明暗和细节。',
+     '比较构图、颜色和边缘，在变化明显处补抽帧。',
+     '用本机视觉模型建立画面搜索索引。未安装模型时跳过。',
+     '估算稳定性和三秒选区，有模型时辅助判断主体与景别。',
+     '合并相似组、收藏和手动选区，写入本地清单。创意取舍留给剪辑助手。'
+   ];
+   notes.forEach((line,i)=>{const p=document.createElement('div');p.textContent=(i+1)+' · '+line;why.append(p)});
+   $('job').append(steps,why);
+ }
+ if(busy){progressTimer=setTimeout(()=>poll(true).catch(()=>location.reload()),400);return}
  button('dismiss',()=>$('job').hidden=true);
  if(s.phase==='done'){
   home=true;scope.clear();reset();loadLibrary(await api('/library'));

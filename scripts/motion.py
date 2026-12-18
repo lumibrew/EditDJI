@@ -1,5 +1,5 @@
 """Low resolution temporal samples for edit decisions. No proxy video is written."""
-from catalog import ROOT,connect,run,Path,sp,json,ThreadPoolExecutor
+from catalog import progress, ROOT,connect,run,Path,sp,json,ThreadPoolExecutor
 import numpy as np
 
 def measure(row):
@@ -21,7 +21,7 @@ def analyze_motion():
     todo={uid:p for uid,p in db.execute('select id,path from files where id not in (select id from motion4)') if Path(p).is_file()}
     print('New motion scans',len(todo),flush=True)
     with ThreadPoolExecutor(2) as pool:
-        for n,r in enumerate(pool.map(measure,todo.items())):
+        for n,r in enumerate(progress(pool.map(measure,todo.items()),len(todo),0,70)):
             if r:
                 db.execute('insert or replace into motion4 values (?,?)',r)
                 db.commit()

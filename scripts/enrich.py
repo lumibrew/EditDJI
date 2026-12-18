@@ -22,7 +22,7 @@ def enrich():
         fs[0]['scanned']=True
         return json.dumps(fs),id
     with ThreadPoolExecutor(4) as pool:
-        for r in pool.map(enrich_row,rows.values()):
+        for r in progress(pool.map(enrich_row,rows.values()),len(rows),30,85):
             if r:db.execute('update frames set data=? where id=?',r);db.commit()
     db.close()
 if __name__=='__main__':

@@ -6,13 +6,13 @@ def feature(file):
         hist=np.histogramdd(a.reshape(-1,3),bins=6,range=[(0,1)]*3)[0]
         edges=np.abs(np.diff(a.mean(2),axis=0,prepend=0)).reshape(4,8,6,8).mean((1,3))
         return np.concatenate([layout.ravel()-.45,3*np.sqrt(hist.ravel()/1536),edges.ravel()*3]).astype('f')
-def build():
+def build(low=0, high=100):
     db=connect()
     keys={r[0] for r in db.execute('select key from vectors')}
     todo=[('visual1:'+v+':'+f['file'],f['file']) for v,s in db.execute('select version,data from frames') for f in json.loads(s)]
     todo=[(k,f) for k,f in todo if k not in keys]
     print('new descriptors',len(todo))
-    for k,f in todo:
+    for k,f in progress(todo,len(todo),low,high):
         db.execute('insert or replace into vectors values (?,?)',(k,feature(f).tobytes()))
     db.commit()
     db.close()

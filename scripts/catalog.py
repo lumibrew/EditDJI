@@ -44,6 +44,18 @@ def probe(p):
     date='{}-{}-{} {}:{}:{}'.format(*m.groups()) if m else t.get('creation_time','未知')
     info=dict(name=p.name,album=p.parent.name,date=date,utc=t.get('creation_time'),camera=cam,mode=mode,lens=t.get('com.dji.camera.LensType',''),w=w,h=h,duration=float(v.get('duration',x['format']['duration'])),fps=round(float(Fraction(v['avg_frame_rate'] if v['avg_frame_rate']!='0/0' else v['r_frame_rate'])),3),codec=v['codec_name'],pix=v['pix_fmt'],audio=any(s['codec_type']=='audio' for s in x['streams']))
     return str(p),identify(p),st.st_size,st.st_mtime_ns,json.dumps(info,ensure_ascii=False)
+def progress(rows, total, low=0, high=100):
+    last = low
+    for i, row in enumerate(rows, 1):
+        yield row
+        pct = low + (high-low)*i//total
+        if pct != last:
+            print('PROGRESS', pct, flush=True)
+            last = pct
+    if last != high:
+        print('PROGRESS', high, flush=True)
+
+
 def scan(folder):
     db=connect()
     old={p:(s,t) for p,s,t in db.execute('select path,size,mtime from files')}
@@ -56,7 +68,7 @@ def scan(folder):
             reason=getattr(e,'stderr',b'').decode('utf8','replace') or str(e)
             return str(p),'缺少 moov 索引，无法读取' if 'moov atom not found' in reason else reason[:240]
     with ThreadPoolExecutor(3) as pool:
-        for i,row in enumerate(pool.map(safe,todo)):
+        for i,row in enumerate(progress(pool.map(safe,todo),len(todo))):
             if len(row)==2:
                 db.execute('insert or replace into errors values(?,?)',row)
                 db.execute('delete from files where path=?',row[:1])

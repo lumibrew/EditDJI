@@ -4,13 +4,14 @@ from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from urllib.parse import urlparse,parse_qs
 import tempfile,traceback,webbrowser
 PORT=18761
-def library():
+def library(ids=None):
     db=connect()
     items={}
     tags={}
     for file in DB.parent.glob('*代表帧标签.json'):tags.update(json.loads(file.read_text(encoding='utf8')))
-    errors=[dict(name=Path(p).name,album=Path(p).parent.name,reason=r) for p,r in db.execute('select path,reason from errors') if Path(p).exists()]
+    errors=[] if ids is not None else [dict(name=Path(p).name,album=Path(p).parent.name,reason=r) for p,r in db.execute('select path,reason from errors') if Path(p).exists()]
     for path,id,size,info,data,star,skip,memo in db.execute('select path,id,size,info,data,star,skip,memo from files left join frames using(id) left join notes using(id)'):
+        if ids is not None and id not in ids:continue
         if not Path(path).exists():
             errors.append(dict(name=Path(path).name,album=Path(path).parent.name,reason='原片离线'))
             continue

@@ -36,7 +36,7 @@ def index():
     keys={r[0] for r in db.execute("select key from vectors where key like 'cclip1:%'")}
     todo=[f['file'] for data, in db.execute('select data from frames') for f in json.loads(data) if 'cclip1:'+f['file'] not in keys]
     print('new embeddings',len(todo),flush=True)
-    for i in range(0,len(todo),8):
+    for i in progress(range(0,len(todo),8),(len(todo)+7)//8):
         names=todo[i:i+8]
         features=encode(names)
         assert len(features)==len(names)
