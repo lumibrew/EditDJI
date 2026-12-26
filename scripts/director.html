@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; media-src https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>EditDJI · Inspiration</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f2;color:#1a312b;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1120px,92%);margin:4vh auto}
+header,nav,footer,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{letter-spacing:2px;font-size:12px;padding-bottom:12px;border-bottom:1px solid #c9cfc5}
+h1{font-size:clamp(22px,3vw,36px);letter-spacing:-.04em;margin:20px 0}
+section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+button,a{color:inherit;font:inherit;cursor:pointer}
+button{border:1px solid #b9c7bf;padding:9px 17px;border-radius:24px;background:transparent}
+button:hover,button:focus-visible{outline:2px solid #246655;outline-offset:2px}
+.pick{padding:0;border:none;border-radius:12px;display:block;text-align:left;width:100%;font-weight:650;font-size:17px}
+.frame{display:grid;place-items:center;background:#e9ede7;aspect-ratio:4/3;border-radius:12px;margin-bottom:10px;overflow:hidden}
+img{width:100%;height:100%;object-fit:contain;min-height:0}
+small,a,.hint{font-size:13px;color:#526960}
+a{text-underline-offset:3px}
+.credit{margin-top:4px;display:block;overflow-wrap:anywhere}
+#tip{margin:20px 0;padding:14px 18px;background:#e8eee5;border-radius:12px}
+footer{justify-content:start}
+#skip,.use{color:white;background:#145447;border-color:#145447}
+#status{color:#134e40;font-weight:600}textarea{width:100%;min-height:84px;font:inherit}
+section.music{display:flex;flex-direction:column;gap:10px}
+.music article{padding:16px;background:white;border:1px solid #dee3dc;border-radius:14px}
+.track{flex:1;min-width:140px}
+audio{display:block;width:100%;margin-top:12px;border:0}
+[hidden]{display:none!important}
+@media(max-width:850px){section{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.pick{font-size:15px}main{margin:16px auto}button{font-size:14px;padding:8px 12px}h1{margin:14px 0}.credit{font-size:12px}.music .row{gap:8px}.music .track{flex-basis:100%}#tip{margin:14px 0;padding:10px}}
+</style>
+<main>
+<header><b>EditDJI　/　INSPIRATION</b><span id="mode"></span></header>
+<nav><h1 id="title"></h1><button id="next"></button></nav>
+<section id="cards"></section>
+<div id="tip"></div>
+<footer><button id="skip"></button><button id="onlyMusic"></button><button id="own"></button><button id="back"></button></footer>
+<p id="status" role="status"></p><textarea readonly hidden id="fallback"></textarea>
+<small id="note"></small>
+</main>
+<script>
+const data=__DATA__,$=id=>document.getElementById(id),t=(zh,en)=>data.en?en:zh
+document.documentElement.lang=data.en?'en':'zh'
+const live=data.kind!=='video'
+const kind={video:t('视频','Video'),live:t('Live 图','Live'),triptych:t('Live 三拼','Triptych')}[data.kind]
+let music=data.stage==='music',visualPage=0,audioPage=0,selected=null,player=null
+const sets=()=>music&&selected?selected.music:data.sets
+const page=()=>music?audioPage:visualPage
+const direction=()=>selected?.style||data.direction||''
+const finish=data.skipMusic?t('遵照原声音设置制作并质检。','Make and verify the edit with the selected sound setting.'):t('按原清单制作并质检。','Make and verify the edit from the original selection.')+(live?(data.mute?t('静音 MP4，音乐只参考节奏。',' Silent MP4. Music guides timing only.'):t('保留现场原声，音乐只参考节奏。',' Keep original audio. Music guides timing only.')):'')
+const prefix=()=>['EditDJI',data.id,kind,direction()].filter(Boolean).join(' · ')+'　'
+function add(parent,tag,text,cls){
+ const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e
+}
+function link(parent,text,url){
+ const a=add(parent,'a',text);a.href=url;a.target='_blank';a.rel='noreferrer noopener';return a
+}
+function stop(){if(player){player.remove();player=null}}
+async function send(text){
+ const msg=prefix()+text
+ $('fallback').hidden=true
+ stop()
+ try{
+  await navigator.clipboard.writeText(msg)
+  $('status').textContent=t('已复制，粘贴到原来的 AI 对话即可。','Copied. Paste into the original chat.');$('status').scrollIntoView({block:'nearest'})
+ }catch{
+  $('fallback').value=msg;$('fallback').hidden=false;$('fallback').select()
+  $('status').textContent=t('请复制到原对话。','Copy into your original chat.')
+ }
+}
+function listen(parent,v){
+ if(player?.parentElement===parent){stop();return}
+ stop()
+ if(v.preview){
+  player=add(parent,'audio');player.controls=true;player.src=v.preview
+  player.play().catch(()=>{})
+ }else{
+  window.open(v.source,'_blank','noopener,noreferrer')
+ }
+}
+function draw(){
+ stop();$('status').textContent='';$('fallback').hidden=true
+ $('mode').textContent=kind+'　/　'+data.checked
+ $('title').textContent=music?t('听听哪首更合适？','Which track fits?'):t('更喜欢哪种感觉？','Which style feels right?')
+ $('next').textContent=(page()+1<sets().length?t('换一组','Show more'):t('请 AI 换一组','Ask AI for more'))+' ↻'
+ $('skip').textContent=music?t('跳过音乐，直接制作','Skip music and edit'):t('全部交给 AI','Let AI decide')
+ $('onlyMusic').hidden=music||data.skipMusic
+ $('onlyMusic').textContent=t('只选音乐','Music only')
+ $('back').hidden=!selected;$('back').textContent=t('重选风格','Back to styles')
+ $('own').textContent=music?t('我有喜欢的歌','Use my song'):t('我有参考图','Use my reference')
+ const cards=$('cards');cards.replaceChildren();cards.className=music?'music':''
+ sets()[page()].forEach((v,i)=>{
+  const a=add(cards,'article'),number=page()*sets()[page()].length+i
+  const key=music?String(number+1):String.fromCharCode(65+number)
+  if(music){
+   const row=add(a,'div',null,'row'),meta=add(row,'div',null,'track')
+   add(meta,'b',key+'　'+v.title+' · '+v.author)
+   add(meta,'div');link(meta,t('原曲 ↗','Source ↗'),v.source)
+   add(row,'button',v.preview?t('▶ 试听','▶ Preview'):t('试听 ↗','Listen ↗')).onclick=()=>listen(a,v)
+   add(row,'button',t('选这首','Choose'),'use').onclick=()=>send(t('音乐参考 ','Music reference ')+v.author+' · '+v.title+'。'+finish)
+  }else{
+   const b=add(a,'button',null,'pick'),frame=add(b,'span',null,'frame')
+   const img=add(frame,'img');img.alt=v.title;img.referrerPolicy='no-referrer'
+   img.onerror=()=>frame.textContent=t('预览不可用，查看下方原作','Open the source below')
+   img.src=v.image
+   b.append(key+'　'+v.style)
+   b.onclick=()=>{
+    if(data.skipMusic){send(key+' · '+v.style+' '+finish);return}
+    if(v.music){selected=v;music=true;draw()}
+    else send(key+' · '+v.style+t('。按这个方向给三首试听，也可跳过音乐。',' — Offer three tracks with an option to skip.'))
+   }
+   link(a,v.author+' ↗',v.source).className='credit'
+  }
+  const info=add(a,'div',null,'credit')
+  if(v.proof)link(info,v.evidence,v.proof);else add(info,'small',v.evidence)
+ })
+ const words=(selected?.terms||data.terms).join(' / ')
+ $('tip').textContent=(music?t('也可以去音乐平台搜 ','Search music platforms for '):t('也可以去小红书、Pinterest 搜 ','Search Xiaohongshu or Pinterest for '))+words+t('，把喜欢的发到原对话。','. Send favorites in your chat.')
+ $('note').textContent=(music?(live?(data.mute?t('音乐只参考节奏，导出静音。','Timing only. Silent export.'):t('音乐只参考节奏，导出保留原声。','Timing only. Original audio is preserved.')):t('仅供试听，成片使用获授权的音乐。','Reference only. Use cleared music for the edit.')):t('点击选风格，也可以在原对话回复字母。','Pick a style or reply with its letter.'))+' '+t('参考来自公开页面，加载和试听需联网。','External references need internet access.')
+}
+$('next').onclick=()=>{
+ if(page()+1>=sets().length){
+  send(music?t('继续找三首不同的歌，保留视觉方向，先试听。','Find three new songs. Keep the visual direction.'):t('换四个不同的视觉方向，避开看过的作品和风格。','Find four new styles and works.'));return
+ }
+ if(music)audioPage++;else visualPage++
+ draw()
+}
+$('onlyMusic').onclick=()=>send(t('视觉交给 AI，只给三首音乐试听。','Choose the visuals for me. Offer three music previews.'))
+$('skip').onclick=()=>send(t('其余交给 AI。','Let AI decide the rest. ')+finish)
+$('back').onclick=()=>{music=false;selected=null;audioPage=0;draw()}
+$('own').onclick=()=>{$('status').textContent=music?t('把歌名或链接发到原对话即可。','Send the song title or link in chat.'):t('把参考图或链接发到原对话，喜欢哪一部分也可以顺便说。','Send the image or link in chat. Mention any details you like.')}
+draw()
+</script></html>

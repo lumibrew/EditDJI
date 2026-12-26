@@ -37,11 +37,11 @@ def album_manifest(album, kind, amount, task):
     if not clips:
         raise ValueError('No eligible indexed clips in this album')
     output = dict(kind=kind, seconds=amount)
-    manifest = dict(version=1, task=task, scope='auto', output=output, clips=clips,
+    manifest = dict(version=1, task=task,sound='mute' if kind=='triptych' else 'smart', scope='auto', output=output, clips=clips,
                     brief='Follow the current chat request.')
     if kind!='video':
         output.update(seconds=3,count=amount)
-        manifest['live']=dict(look='smart',steady='auto',skin=False,sdr=False,mark=False)
+        manifest['live']=dict(mute=kind=='triptych',look='smart',steady='auto',skin=False,sdr=False,mark=False)
     return manifest
 
 
@@ -119,7 +119,7 @@ def review(manifest,page=1,subject=None,assume=False):
     groups=groups[(page-1)*size:page*size]
     if video:
         groups.sort(key=lambda g:candidates[g[0]][0]['date'])
-    result={k:manifest[k] for k in ('task','scope','output','language','brief','narration','live') if k in manifest}
+    result={k:manifest[k] for k in ('task','scope','output','language','brief','narration','live','creative','sound') if k in manifest}
     result.update(albums=sorted({x['album'] for x in items.values()}),
                   unknown=sum(x['mode']=='待确认' for x in allowed.values()),
                   total=len(rows),manual=sum(bool(r.get('manual')) for r in rows),
@@ -162,6 +162,7 @@ def main():
     p.add_argument('--kind',choices=['video','live','triptych'])
     p.add_argument('--amount',type=int)
     p.add_argument('--task',choices=['plan','first-cut'],default='plan')
+    p.add_argument('--review',action='store_true',help='Review indexed candidates after choosing a direction')
     args=p.parse_args()
     if args.page<1:
         p.error('Use page numbers starting at 1')
@@ -177,6 +178,9 @@ def main():
     if 'output' not in data:
         print(json.dumps({k:data[k] for k in ('task','brief','scope','language','narration') if k in data},ensure_ascii=False))
         p.error('Legacy manifest. Read the brief above, then use existing selection rules.')
+    if data.get('task')=='plan' and (data.get('creative') or {}).get('inspiration') and not args.review:
+        print(json.dumps({k:data[k] for k in ('task','output','language','brief','creative','sound') if k in data},ensure_ascii=False))
+        return
     result,candidates=review(data,args.page,args.subject,args.assume_709)
     groups=result['groups']
     if args.sheet and data.get('task')=='first-cut' and groups:

@@ -143,11 +143,23 @@ def render(inputs, args, temp):
     if tri:
         chain.append('[v0][v1][v2]vstack=3:shortest=1[out]')
     cmd += ['-filter_complex', ';'.join(chain), '-map', '[out]' if tri else '[v0]',
-            '-an', '-map_metadata', '-1']
+            '-map_metadata', '-1']
+    if preview or tri or getattr(args,'mute',False):
+        cmd += ['-an']
+    else:
+        cleanup='anull'
+        if getattr(args,'sound','original')=='smart':
+            import location_audio
+            _,path,start,_=inputs[0]
+            review=location_audio.inspect(path,start,3)
+            cleanup=review['filter']
+            print('Location audio:',review['status'],[e['action'] for e in review['events']])
+        cmd += ['-map','0:a:0?','-af','aresample=48000:async=1:first_pts=0,'+cleanup+',apad=whole_dur=3,atrim=duration=3',
+                '-c:a','aac','-b:a','160k','-ac','2']
     if preview:
         subprocess.run(cmd+['-frames:v','1','-q:v','2',str(temp)],cwd=ROOT,check=True,timeout=45)
         return
-    cmd += ['-frames:v', '90', '-c:v', 'libx264', '-crf', '16',
+    cmd += ['-t', '3', '-c:v', 'libx264', '-crf', '16',
             '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(temp)]
     subprocess.run(cmd, cwd=ROOT, check=True)
     probe = subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', str(temp)])
@@ -164,7 +176,8 @@ def portrait_pass(source, dest, plans):
     height=h//len(plans)
     dec=['ffmpeg','-v','error','-i',str(source),'-pix_fmt','rgb24','-f','rawvideo','-']
     enc=['ffmpeg','-v','error','-n','-f','rawvideo','-s',f'{w}x{h}','-pix_fmt','rgb24',
-         '-r','30','-i','-','-an','-c:v','libx264','-crf','16','-pix_fmt','yuv420p',str(dest)]
+         '-r','30','-i','-','-i',str(source),'-map','0:v:0','-map','1:a:0?','-c:a','copy',
+         '-map_metadata','-1','-c:v','libx264','-crf','16','-pix_fmt','yuv420p',str(dest)]
     with subprocess.Popen(dec,stdout=subprocess.PIPE) as reader, subprocess.Popen(enc,stdin=subprocess.PIPE) as writer:
         try:
             for i in range(90):
@@ -335,12 +348,18 @@ def main():
     p.add_argument('--picks',nargs='+',type=int,help='Reviewed row numbers in delivery order for --batch')
     p.add_argument('--batch',action='store_true',help='Auto-select Live outputs into a new directory')
     p.add_argument('--suggest',action='store_true',help='Print recommended row groups without rendering')
+    p.add_argument('--mute',action='store_true',help='Mute single Live MP4s. Triptychs are always silent.')
     p.add_argument('--finish',type=Path,help='Per-row grading and optional face tracks')
     args = p.parse_args()
     try:
         manifest = json.loads(args.manifest.read_text('utf-8-sig'))
         clips = manifest['clips']
         live = manifest.get('live',{})
+        if type(live.get('mute',False)) is not bool:
+            raise ValueError('Invalid mute value')
+        from location_audio import mode
+        args.sound=mode(manifest)
+        args.mute = args.mute or args.sound=='mute'
         args.look=args.look or live.get('look','natural')
         args.steady=args.steady or live.get('steady','off')
         if args.look not in (*LOOKS,*STYLES) or args.steady not in ('off','auto','on'):

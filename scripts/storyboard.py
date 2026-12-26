@@ -164,6 +164,9 @@ def baseline(info, profile, transfer):
     mode = re.sub(r'[- .]','',info['mode'].lower())
     if 'log' in mode:
         lut = frames.lut(info)
+        if lut and mode=='dlogm':
+            name=lut.relative_to(catalog.ROOT).as_posix()
+            return '技术还原 · '+lut.stem, ",format=gbrp16le,lut3d=file='"+name+"'",True
         if lut and lut.relative_to(catalog.ROOT).as_posix() in ASSETS:
             name=lut.relative_to(catalog.ROOT).as_posix()
             locate(name)

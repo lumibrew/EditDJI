@@ -18,14 +18,14 @@ def pick():
     return subprocess.check_output(['powershell.exe','-NoProfile','-STA','-Command',PICKER],
          creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)).decode('utf-8-sig').strip()
 
-def start(folder):
+def start(folder,recursive=True):
     if not lock.acquire(blocking=False):return False
     state.clear()
     state.update(phase='running',step=0,message='等待选择文件夹' if not folder else '检查文件夹')
-    threading.Thread(target=worker,args=(folder,),daemon=True).start()
+    threading.Thread(target=worker,args=(folder,recursive),daemon=True).start()
     return True
 
-def worker(folder):
+def worker(folder,recursive):
     try:
         raw=folder.strip().strip('"') or pick()
         if not raw:
@@ -35,7 +35,7 @@ def worker(folder):
         if not path.is_absolute() or not path.is_dir() or path==path.parent:
             raise ValueError('请选择有效的活动文件夹，不能直接导入整块磁盘。')
         state.update(album=path.name,message='扫描活动目录')
-        proc=subprocess.Popen([sys.executable,'-X','utf8','-u',str(ROOT/'scripts/import_media.py'),str(path)],
+        proc=subprocess.Popen([sys.executable,'-X','utf8','-u',str(ROOT/'scripts/import_media.py'),*([] if recursive else ['--flat']),str(path)],
             cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf8',errors='replace',
             creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         (ROOT/'logs').mkdir(exist_ok=True)

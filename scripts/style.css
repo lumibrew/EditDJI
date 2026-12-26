@@ -64,7 +64,7 @@ details{margin-top:18px}details p,#help p{margin:10px 0 16px;color:#b9bec7}
 @media(max-width:1330px){:root{--side:190px}#grid{grid-template-columns:repeat(3,minmax(0,1fr))}.brand small{letter-spacing:0}}
 @media(max-width:1060px){main{margin:0}aside{display:none}.mobile,aside.open{display:flex}aside.open+#shade{position:fixed;inset:0;z-index:4;background:#0009}.review{grid-template-columns:minmax(0,1fr) 315px}.player,.inspector{padding:16px}}
 @media(max-width:900px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.review{display:block}.inspector{border:0}#hero{height:200px}.headline{flex-wrap:wrap}.dialogTop{padding:14px}.info b{font-size:15px}.meta{font-size:13px}}
-@media(max-width:660px){header{gap:6px;height:68px}header,.wrap{padding-inline:12px}header>button{width:40px;min-height:44px;font-size:0;gap:0;padding:0}#refresh{display:none}.search{flex:1;width:auto;padding-left:8px;gap:4px}.search span{display:none}.search input{font-size:14px}#semantic{font-size:12px;padding:0 8px}#semantic svg{display:none}
+@media(max-width:660px){header{gap:6px;height:68px}header,.wrap{padding-inline:12px}header>button{width:40px;min-height:44px;font-size:0;gap:0;padding:0}#refresh{display:inline-flex;width:34px}.search{min-width:0;flex:1;width:auto;padding-left:8px;gap:4px}.search span{display:none}.search input{font-size:14px}#semantic{font-size:12px;padding:0 8px}#semantic svg{display:none}
 #hero{height:170px}.heroCopy{left:15px;bottom:16px}#period{font-size:11px}#facts{gap:11px;font-size:11px}#facts svg{display:none}#chooseCover{top:10px;bottom:auto;font-size:0;gap:0;width:38px}
 .headline{gap:5px;padding:17px 0 12px}.headline h2{font-size:17px}#total{font-size:12px}.headline button{font-size:0;gap:0;width:40px;min-height:40px;padding:0}.sort{padding:0 5px}.sort span{display:none}.sort select{font-size:12px;width:96px}
 #categories{gap:6px;flex-wrap:nowrap;overflow:auto;scrollbar-width:none}#categories button{padding:0 11px;min-height:37px}
@@ -93,10 +93,27 @@ details{margin-top:18px}details p,#help p{margin:10px 0 16px;color:#b9bec7}
 /* Activities, batch import and three-second selection */
 #albums button span{overflow:hidden;text-overflow:ellipsis}
 #albums button{min-height:38px;font-size:13px}
+#sparkStart{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;background:linear-gradient(110deg,#293326,#1d2223);border:1px solid #404937;border-radius:15px;margin-bottom:20px}
+#sparkStart p,#brief #brStage{color:#bec8bc;font-size:13px;line-height:1.55;margin:4px 0 0}
+#sparkOpen{flex:none}
+#brief #brSound:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}
+#brief #brOriginalSound{width:auto;max-width:70%;margin:0}
+#brief #brSoundTip{color:#bec8bc;font-size:12px;margin:0}
 #scopebar{margin-bottom:14px;flex-wrap:wrap;color:var(--dim);font-size:13px}
 #scopeBtn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #shelf h1{margin:0;font-size:32px}
 #shelf{padding:22px 0 48px}
+#month{max-width:136px}
+.taken{display:flex;align-items:center;gap:5px;margin-top:9px;color:#b6bec4;font-size:12px;font-variant-numeric:tabular-nums}
+.taken span{margin-left:auto;color:#c6df9d}
+@media(max-width:650px){.taken{font-size:11px;flex-wrap:wrap}.taken svg{display:none}.taken span{margin-left:0}}
+#syncDialog{width:min(530px,94vw);max-height:88vh;overflow:auto}
+#syncItems section{padding:16px 0;border-bottom:1px solid #36393b;overflow-wrap:anywhere}
+#syncItems small,#syncHelp{display:block;color:var(--dim);font-size:13px;margin:7px 0 14px;line-height:1.6}
+#syncItems label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+#syncItems input{accent-color:var(--lime)}
+#syncItems .line{flex-wrap:wrap}
+#syncHelp{margin:16px 0}
 #overview{color:#a5acb0;margin:8px 0 25px}
 #books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .book{display:block;overflow:hidden;padding:0;border-radius:17px;text-align:left;background:#1c1f22}
@@ -198,7 +215,10 @@ details{margin-top:18px}details p,#help p{margin:10px 0 16px;color:#b9bec7}
 #brMore>summary{color:#c7ced3;cursor:pointer}
 #brActions{position:sticky;bottom:0;background:#191b1e;padding:5px 0 1px}
 #brief #brAgent{width:100%;min-height:46px;font-size:15px;justify-content:center}
-#brief #brNext{text-align:center;margin:8px 0 0;font-size:12px}
+#brMode button,#brFormat button,#brQuick button{transition:none}
+#brMode{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:16px 0 7px}
+#brMode button{justify-content:center;min-height:42px}
+#brMode button[aria-pressed=true]{color:var(--lime);border-color:#91b960;background:#2d3821}
 #brDone{padding:24px 0 8px;line-height:1.8}
 #brDone h3{color:var(--lime);font-size:20px}
 #brDone ol{padding-left:20px;margin:16px 0 24px}
@@ -219,3 +239,20 @@ details{margin-top:18px}details p,#help p{margin:10px 0 16px;color:#b9bec7}
 :lang(en) .briefGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 :lang(en) .bookStats .push{min-width:0}
 @media(max-width:620px){:lang(en) .briefGrid{grid-template-columns:1fr}:lang(en) .headline{flex-wrap:wrap}:lang(en) .headline .sort{max-width:105px}}
+
+#diskDialog{width:min(510px,94vw);max-height:90dvh;padding:22px 24px;overflow:auto}
+#diskDialog .diskLine,#diskLegend>div,#diskJobs label{display:flex;align-items:center;gap:9px;justify-content:space-between}
+#diskTitle{font-size:19px}#diskClose{font-size:22px;background:none;padding:0 6px}
+#diskState,#diskDialog p{font-size:13px;color:var(--dim);line-height:1.65}
+#diskDialog p{margin:10px 0 16px}#diskState:not(:empty),#diskBody{margin-top:16px}
+#diskTotal{font-size:23px}#diskBar{display:flex;height:10px;gap:2px;margin:12px 0 16px;border-radius:5px;overflow:hidden}
+#diskLegend{display:grid;gap:7px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--border)}
+#diskLegend i{width:9px;height:9px;border-radius:50%}
+#diskLegend span,#diskJobs span{flex:1;color:#ccd0d7;overflow-wrap:anywhere}
+#diskLegend b,#diskJobs b{font-weight:500;white-space:nowrap}
+#diskFree{color:var(--lime)}#diskJobs{max-height:25vh;overflow:auto;font-size:13px}
+#diskJobs label{margin-top:10px;cursor:pointer}#diskJobs input{accent-color:var(--lime)}
+#diskDays{width:auto;max-width:68%;background:#25282c;border:1px solid #42454a;padding:7px;border-radius:8px}
+#diskClean{background:var(--lime);color:#20251a;margin-top:18px;width:100%;font-weight:600;justify-content:center}
+#diskClean:disabled{opacity:.5}
+@media(max-width:480px){#diskDialog{padding:16px;font-size:13px}#diskDays{font-size:12px}}

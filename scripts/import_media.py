@@ -5,10 +5,11 @@ if __name__=='__main__':
     os.chdir(ROOT)
     if len(sys.argv)<2:raise SystemExit('请将活动目录拖到导入脚本上')
     print('STEP 1 登记原片与查重',flush=True)
-    for arg in sys.argv[1:]:
+    flat=sys.argv[1]=='--flat'
+    for arg in sys.argv[2 if flat else 1:]:
         folder=Path(arg)
         if not folder.is_dir():raise SystemExit('目录不存在 '+arg)
-        scan(folder)
+        scan(folder,recursive=not flat)
     print('STEP 2 提取关键帧',flush=True)
     sp.run([sys.executable,'-X','utf8',str(ROOT/'scripts/frames.py')],check=True)
     print('STEP 3 分析画面变化',flush=True)

@@ -44,20 +44,42 @@ def handoff(data):
             if type(count) is not int or not 1<=count<=capacity or seconds!=3:
                 raise ValueError('Invalid Live count')
             output['count']=count
+    creative=data.get('creative')
+    if creative is not None:
+        if (not isinstance(creative,dict) or not output
+                or data.get('task') not in ('plan','first-cut')
+                or creative.get('inspiration') is not (data['task']=='plan')):
+            raise ValueError('Invalid creative brief')
+        creative=dict(inspiration=creative['inspiration'])
+    sound=data.get('sound')
+    if sound is not None and (not output or sound not in ('smart','original','mute')
+                              or output['kind']=='triptych' and sound!='mute'):
+        raise ValueError('Invalid sound mode')
     live = data.get('live')
     if live is not None:
         from live import LOOKS, STYLES
         if (not isinstance(live,dict) or (not output and len(rows) not in (1,3))
                 or live.get('look') not in (*LOOKS,*STYLES)
+                or type(live.get('mute',False)) is not bool
                 or live.get('steady') not in ('auto','on','off')
                 or any(type(live.get(k)) is not bool for k in ('skin','mark','sdr'))):
             raise ValueError('Invalid Live settings')
         live={k:live[k] for k in ('look','steady','mark','sdr','skin')}
+        if 'mute' in data['live']:
+            live['mute']=data['live']['mute'] or bool(output and output['kind']=='triptych')
+        if sound is not None:
+            if 'mute' in live and live['mute']!=(sound=='mute'):
+                raise ValueError('Conflicting sound mode')
+            live['mute']=sound=='mute'
     folder = ROOT/'剪辑项目'/'待剪清单'
     folder.mkdir(exist_ok=True, parents=True)
     file = folder/f'EditDJI-{uuid.uuid4().hex[:12]}.json'
     with file.open('x', encoding='utf8') as out:
         payload = dict(version=1, brief=data['brief'], clips=rows)
+        if sound is not None:
+            payload['sound']=sound
+        if creative:
+            payload['creative']=creative
         if output:
             payload['output']=output
         if live is not None:
@@ -83,6 +105,11 @@ def export(data):
     args = SimpleNamespace(look=data['look'], sticker=None,
                            assume_709=data.get('sdr') is True,
                            watermarks=ROOT/'assets/watermarks/white' if data.get('mark') is True else None)
+    if type(data.get('mute',False)) is not bool:
+        raise ValueError('Invalid mute value')
+    from location_audio import mode
+    args.sound=mode({'sound':data.get('sound','original')})
+    args.mute = data.get('mute',False) or args.sound=='mute'
     args.preview = data.get('preview') is True
     args.steady = data.get('steady','off')
     if args.steady not in ('off','auto','on'):

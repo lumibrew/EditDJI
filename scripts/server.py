@@ -1,5 +1,5 @@
 from frames import *
-import import_job,math
+import import_job,math,storage,sqlite3
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from urllib.parse import urlparse,parse_qs
 import tempfile,traceback,webbrowser
@@ -78,10 +78,12 @@ class Handler(BaseHTTPRequestHandler):
         a=parse_qs(u.query)
         try:
             if u.path=='/':return self.send((ROOT/'scripts/index.html').read_bytes(),'text/html; charset=utf-8')
+            if u.path=='/changes':return self.send(changes() if not import_job.lock.locked() else [])
             if u.path=='/progress':return self.send(import_job.state.copy())
             if u.path in ('/app.js','/locale.js','/brief.js','/delivery.js','/workspace.js','/style.css'):
                 return self.send((ROOT/'scripts'/u.path[1:]).read_bytes(),('text/javascript' if u.path.endswith('.js') else 'text/css')+'; charset=utf-8')
             if u.path=='/still':return self.send(preview(a['id'][0],int(a['j'][0]),still=True,ms=a.get('ms',[None])[0]),'image/jpeg')
+            if u.path=='/storage':return self.send(storage.manage())
             if u.path=='/library':return self.send(library())
             if u.path=='/clip':
                 from chinese_clip import rank
@@ -116,6 +118,16 @@ class Handler(BaseHTTPRequestHandler):
                 traceback.print_exc()
                 return self.send(dict(message='处理失败，请检查原片、贴纸和 FFmpeg，或换一个区间'),code=400)
         x=json.loads(self.rfile.read(min(8192,int(self.headers['Content-Length']))))
+        if self.path=='/storage':
+            if not isinstance(x,dict):return self.send_error(400)
+            try:return self.send(storage.manage(x))
+            except (ValueError,OSError,sqlite3.Error):return self.send_error(400)
+        if self.path=='/sync-folder':
+            for item in changes():
+                if (item['folder']==x.get('folder') and item['token'] and item['token']==x.get('token')
+                        and not item['settling']):
+                    return self.send(dict(started=import_job.start(item['folder'],item['recursive'])))
+            return self.send(dict(started=False))
         if self.path=='/import':
             return self.send(dict(started=import_job.start(x.get('folder',''))))
         db=connect()
@@ -156,6 +168,8 @@ if __name__=='__main__':
         else:raise
     else:
         if '--open' in sys.argv:webbrowser.open(url)
+        try:storage.cleanup()
+        except (OSError,ValueError,sqlite3.Error):traceback.print_exc()
         print(url,flush=True)
         server.serve_forever()
 

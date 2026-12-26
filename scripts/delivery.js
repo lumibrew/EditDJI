@@ -9,7 +9,7 @@ const deliveryChoice=(()=>{
    kind=next;amount.value=values[kind];
    for(const b of buttons)b.setAttribute('aria-pressed',b.value===kind);
    const live=kind!=='video';
-   for(const id of ['brPrefs','brExamples'])$(id).hidden=live;
+   $('brPrefs').hidden=live;
    $('brBeauty').hidden=!live;
    if(!live)$('brSkin').checked=false;
    const quick=$('brQuick');
@@ -19,7 +19,6 @@ const deliveryChoice=(()=>{
      btn.onclick=()=>{amount.value=btn.value;amount.dispatchEvent(new Event('input',{bubbles:true}))};
      quick.append(btn)
    }
-   $('brMore').querySelector('summary').textContent=tr(live?'更多设置与美颜':'写几句感受或调整画面、音乐');
    $('brUnit').textContent=tr({video:'视频时长（秒）',live:'选出多少张',triptych:'选出多少组'}[kind]);
  }
  for(const b of buttons)b.onclick=()=>{
